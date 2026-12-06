@@ -1,0 +1,114 @@
+import importlib
+import json
+import re
+import xml.etree.ElementTree as ET
+
+import pytest
+
+from conftest import ADDON, FakePlayer, install_kodi_stubs
+from resources.lib import config, session, stations
+
+
+class Addon:
+    def __init__(self, **values):
+        self.values = values
+
+    def getSettingInt(self, key):
+        return self.values[key]
+
+    def getSettingBool(self, key):
+        return self.values[key]
+
+
+def station(stream="https://x.radionetz.de/x_web.mp3"):
+    return {"slug": "x", "name": "X", "stream": stream, "fallback": stream.replace("_web", ""), "logo": "l"}
+
+
+def test_defaults_when_settings_missing():
+    assert config.load(Addon()) == config.DEFAULTS
+    assert config.DEFAULTS.logo_interval == 120 and config.DEFAULTS.poll_interval == 12
+
+
+def test_values_are_read_and_clamped():
+    cfg = config.load(Addon(logo_interval=9999, poll_interval=1, date_format=1, stream_quality=1,
+                            source_itunes=True, source_musicbrainz=False, source_deezer=True))
+    assert cfg.logo_interval == 600 and cfg.poll_interval == 5
+    assert cfg.date_mode == "year" and cfg.quality == "aac" and cfg.sources == ("itunes", "deezer")
+    assert config.load(Addon(logo_interval=1)).logo_interval == 60
+
+
+def test_invalid_choice_falls_back_to_default():
+    cfg = config.load(Addon(date_format=7, stream_quality=-9))
+    assert cfg.date_mode == "full" and cfg.quality == "mp3"
+
+
+def test_jitter_never_exceeds_a_third_of_interval():
+    assert config.load(Addon(logo_interval=120)).logo_jitter == 20
+    assert config.load(Addon(logo_interval=60)).logo_jitter == 20
+    assert 0 < config.LOGO_MIN - 2 * config.LOGO_JITTER
+
+
+def test_stream_url_by_quality():
+    s = station()
+    assert config.stream_url(s) == s["stream"] == config.stream_url(s, "mp3")
+    assert config.stream_url(s, "aac") == "https://x.radionetz.de/x.aac"
+    assert config.stream_url(station("https://x.radionetz.de/x.mp3"), "aac") == "https://x.radionetz.de/x.aac"
+    assert config.stream_url(station("https://x/stream"), "aac") == "https://x/stream"  # unbekanntes Muster: unveraendert
+
+
+def test_every_bundled_station_has_an_aac_url():
+    data = json.loads((ADDON / "resources" / "data" / "stations.json").read_text(encoding="utf-8"))["stations"]
+    assert all(config.stream_url(s, "aac").endswith(".aac") for s in data)
+
+
+def test_running_aac_stream_is_recognised_as_station():
+    data = stations.sort_stations(json.loads((ADDON / "resources" / "data" / "stations.json").read_text(encoding="utf-8"))["stations"])
+    s = data[5]
+    assert session.station_for_url(data, config.stream_url(s, "aac"))["slug"] == s["slug"]
+
+
+def test_settings_xml_matches_code_and_strings():
+    root = ET.parse(ADDON / "resources" / "settings.xml").getroot()
+    ids = {s.get("id"): s for s in root.iter("setting")}
+    assert set(ids) == {"logo_interval", "date_format", "poll_interval", "source_itunes", "source_musicbrainz",
+                        "source_deezer", "stream_quality"}
+    defaults = {k: s.findtext("default") for k, s in ids.items()}
+    assert defaults["logo_interval"] == str(config.DEFAULTS.logo_interval)
+    assert defaults["poll_interval"] == str(config.DEFAULTS.poll_interval)
+    assert defaults["date_format"] == "0" and defaults["stream_quality"] == "0"
+    assert ids["logo_interval"].findtext("constraints/minimum") == str(config.LOGO_MIN)
+    assert ids["logo_interval"].findtext("constraints/maximum") == str(config.LOGO_MAX)
+    assert ids["poll_interval"].findtext("constraints/minimum") == str(config.POLL_MIN)
+    assert ids["poll_interval"].findtext("constraints/maximum") == str(config.POLL_MAX)
+    labels = {int(x) for el in root.iter() for x in (el.get("label"), el.get("help")) if x}
+    for lang in ("de_de", "en_gb"):
+        po = (ADDON / "resources" / "language" / f"resource.language.{lang}" / "strings.po").read_text(encoding="utf-8")
+        have = {int(n) for n in re.findall(r'msgctxt "#(\d+)"', po)}
+        assert labels <= have, (lang, labels - have)
+
+
+@pytest.fixture
+def win(tmp_path):
+    install_kodi_stubs(tmp_path / "profile")
+    window = importlib.import_module("resources.lib.window")
+    data = stations.sort_stations(json.loads((ADDON / "resources" / "data" / "stations.json").read_text(encoding="utf-8"))["stations"])
+    return window, data
+
+
+def test_window_uses_config_for_polling_corner_and_stream(win):
+    window, data = win
+    cfg = config.Config(200, 20, 30, ("deezer",), "year", "aac")
+    w = window.RadioWindow()
+    player = FakePlayer()
+    w.configure(data, "0n-90s", player, cfg=cfg)
+    w._logo = w.getControl(100)
+    w._apply_station()
+    w.handle_action(4)  # naechster Sender: spielt mit der eingestellten Qualitaet
+    assert w.date_mode == "year" and w.corners.base == 200 and w.corners.jitter == 20 and w.cfg.poll_interval == 30
+    url, item = player.played[-1]
+    assert url.endswith(".aac") and item.path == url and item.props["mimetype"] == "audio/aacp"
+
+
+def test_all_sources_off_still_works():
+    from resources.lib import lookup
+    assert lookup.find("A", "B", 0, ()) is None

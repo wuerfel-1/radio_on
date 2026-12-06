@@ -18,3 +18,91 @@ msgstr "Vollbild öffnen"
 msgctxt "#30002"
 msgid "No station is playing"
 msgstr "Es läuft kein Sender"
+
+msgctxt "#30010"
+msgid "Display"
+msgstr "Anzeige"
+
+msgctxt "#30011"
+msgid "Full screen"
+msgstr "Vollbild"
+
+msgctxt "#30012"
+msgid "Logo moves to another corner every (seconds)"
+msgstr "Logo wechselt die Ecke alle (Sekunden)"
+
+msgctxt "#30013"
+msgid "Approximate time between two corner changes of the station logo, with ±20 seconds of variation (at most a third of the time)."
+msgstr "Ungefähre Zeit zwischen zwei Eckwechseln des Senderlogos, mit ±20 Sekunden Streuung (höchstens ein Drittel der Zeit)."
+
+msgctxt "#30014"
+msgid "Release date"
+msgstr "Erscheinungsdatum"
+
+msgctxt "#30015"
+msgid "How the release date of the track is shown."
+msgstr "Wie das Erscheinungsdatum des Titels angezeigt wird."
+
+msgctxt "#30016"
+msgid "Full (DD.MM.YYYY)"
+msgstr "Vollständig (TT.MM.JJJJ)"
+
+msgctxt "#30017"
+msgid "Year only"
+msgstr "Nur das Jahr"
+
+msgctxt "#30020"
+msgid "Track data"
+msgstr "Titeldaten"
+
+msgctxt "#30021"
+msgid "Polling"
+msgstr "Abfrage"
+
+msgctxt "#30022"
+msgid "Fetch track data every (seconds)"
+msgstr "Titeldaten abfragen alle (Sekunden)"
+
+msgctxt "#30023"
+msgid "How often the track data of the current station is refreshed."
+msgstr "Wie oft die Titeldaten des laufenden Senders neu geholt werden."
+
+msgctxt "#30024"
+msgid "Sources for cover and release date"
+msgstr "Quellen für Cover und Erscheinungsdatum"
+
+msgctxt "#30025"
+msgid "iTunes"
+msgstr "iTunes"
+
+msgctxt "#30026"
+msgid "MusicBrainz and Cover Art Archive"
+msgstr "MusicBrainz und Cover Art Archive"
+
+msgctxt "#30027"
+msgid "Deezer"
+msgstr "Deezer"
+
+msgctxt "#30030"
+msgid "Stream"
+msgstr "Stream"
+
+msgctxt "#30031"
+msgid "Playback"
+msgstr "Wiedergabe"
+
+msgctxt "#30032"
+msgid "Stream quality"
+msgstr "Streamqualität"
+
+msgctxt "#30033"
+msgid "AAC usually sounds better at the same bitrate, MP3 works on every device. Applies from the next station start."
+msgstr "AAC klingt bei gleicher Datenrate meist besser, MP3 läuft auf jedem Gerät. Gilt ab dem nächsten Sendestart."
+
+msgctxt "#30034"
+msgid "MP3 (128 kbit/s)"
+msgstr "MP3 (128 kbit/s)"
+
+msgctxt "#30035"
+msgid "AAC"
+msgstr "AAC"

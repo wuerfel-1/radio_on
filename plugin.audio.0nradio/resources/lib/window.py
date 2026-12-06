@@ -5,10 +5,9 @@ import time
 import xbmc
 import xbmcgui
 
-from . import items, lookup, session
+from . import config, items, lookup, session
 
 INFO_SECONDS = 5        # Dauer der Info-Einblendung (OK-Taste)
-POLL_SECONDS = 12       # Abfrage der Titeldaten
 IDLE_LIMIT = 10         # Sekunden ohne Wiedergabe, dann schliesst das Fenster
 FADE_TITLE = 0.45       # Sekunden Ausblenden beim Titelwechsel
 FADE_LOGO = 0.8         # Sekunden Ausblenden vor dem Eckenwechsel
@@ -20,11 +19,12 @@ LOGO_CONTROL = 100
 class RadioWindow(xbmcgui.WindowXML):
     """Instanz erzeugen, dann configure() aufrufen, dann doModal()."""
 
-    def configure(self, stations, slug, player=None, rng=None, engine=None, date_mode="full"):
+    def configure(self, stations, slug, player=None, rng=None, engine=None, cfg=config.DEFAULTS):
         self.engine = engine
-        self.date_mode = date_mode
+        self.cfg = cfg
+        self.date_mode = cfg.date_mode
         self.nav = session.StationNav(stations, slug)
-        self.corners = session.CornerScheduler(**({"rng": rng} if rng else {}))
+        self.corners = session.CornerScheduler(**({"rng": rng} if rng else {}), base=cfg.logo_interval, jitter=cfg.logo_jitter)
         self.player = player or xbmc.Player()
         self._monitor = xbmc.Monitor()
         self._stop = threading.Event()
@@ -76,7 +76,7 @@ class RadioWindow(xbmcgui.WindowXML):
 
     def _switch(self, delta):
         station = self.nav.step(delta)
-        self.player.play(station["stream"], items.playable(station))
+        self.player.play(config.stream_url(station, self.cfg.quality), items.playable(station, self.cfg.quality))
         self._apply_station()
 
     def _show_info(self):
@@ -154,7 +154,7 @@ class RadioWindow(xbmcgui.WindowXML):
                 self._move_logo()
             if now >= self._next_poll and not self._poll_busy:
                 self._poll_busy = True
-                self._next_poll = now + POLL_SECONDS
+                self._next_poll = now + self.cfg.poll_interval
                 threading.Thread(target=self._poll_once, args=(self.nav.current,), daemon=True).start()
             if self._info_until and now >= self._info_until:
                 self._info_until = 0.0

@@ -1,6 +1,8 @@
 """ListItems fuer Sender (Senderliste, Wiedergabe, Senderwechsel im Vollbild)."""
 import xbmcgui
 
+from . import config
+
 
 def station_item(s, with_context=False, addon_id="plugin.audio.0nradio", open_label="Vollbild öffnen"):
     """ListItem eines Senders: Logo als Icon/Thumb, Genre als Beschreibung."""
@@ -19,10 +21,10 @@ def station_item(s, with_context=False, addon_id="plugin.audio.0nradio", open_la
     return item
 
 
-def playable(s):
+def playable(s, quality="mp3"):
     """ListItem mit Stream-Pfad, fuer setResolvedUrl und xbmc.Player().play()."""
     item = station_item(s)
-    item.setPath(s["stream"])
-    item.setProperty("mimetype", "audio/mpeg")
+    item.setPath(config.stream_url(s, quality))
+    item.setProperty("mimetype", "audio/aacp" if quality == "aac" else "audio/mpeg")
     item.setContentLookup(False)  # Webradio: kein vorheriger Abruf, ICY-Metadaten bleiben erhalten
     return item

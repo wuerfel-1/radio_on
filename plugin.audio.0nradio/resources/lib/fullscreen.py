@@ -4,7 +4,7 @@ import os
 import xbmc
 import xbmcgui
 
-from . import app, cache, nowplaying, session
+from . import app, cache, config, nowplaying, session
 from .window import RadioWindow
 
 WAIT_SECONDS = 15           # so lange wird auf den Start der Wiedergabe gewartet
@@ -19,9 +19,10 @@ def kodi_tag_provider(player):
     return provider
 
 
-def build_engine(player):
+def build_engine(player, sources=config.SOURCE_IDS):
     track_cache = cache.TrackCache(os.path.join(app.PROFILE, "cache.json"))
-    return nowplaying.NowPlaying(track_cache, icy_providers=[kodi_tag_provider(player), nowplaying.own_icy_provider])
+    return nowplaying.NowPlaying(track_cache, icy_providers=[kodi_tag_provider(player), nowplaying.own_icy_provider],
+                                sources=sources)
 
 
 def main(args):
@@ -46,7 +47,8 @@ def main(args):
         xbmcgui.Dialog().notification("0N Radio", app.ADDON.getLocalizedString(30002), xbmcgui.NOTIFICATION_INFO, 3000)
         return
     window = RadioWindow("radio_fullscreen.xml", app.ADDON_PATH, "default", "1080i")
-    window.configure(stations, slug, player, engine=build_engine(player))
+    cfg = config.load(app.ADDON)
+    window.configure(stations, slug, player, engine=build_engine(player, cfg.sources), cfg=cfg)
     home.setProperty(GUARD_PROPERTY, "1")
     xbmc.executebuiltin("InhibitScreensaver(true)")
     try:

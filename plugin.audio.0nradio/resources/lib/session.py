@@ -6,6 +6,8 @@ Eck-Zonen fuer das Senderlogo mit mindestens MARGIN px Abstand zum Rand. Die Zon
 import random
 import time
 
+from . import config
+
 SCREEN_W, SCREEN_H = 1920, 1080
 MARGIN = 60                      # Mindestabstand der Logos zum Bildrand
 LOGO_SIZE = 200
@@ -91,6 +93,6 @@ def station_for_url(stations, url):
     """Sender zu einer gerade laufenden Stream-URL (Haupt- oder Ersatz-URL), sonst None."""
     base = (url or "").split("?")[0]
     for s in stations:
-        if base in (s.get("stream"), s.get("fallback")):
+        if base in (s.get("stream"), s.get("fallback"), config.stream_url(s, "aac")):
             return s
     return None

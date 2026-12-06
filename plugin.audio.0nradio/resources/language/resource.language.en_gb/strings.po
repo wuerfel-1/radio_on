@@ -18,3 +18,91 @@ msgstr "Open full screen"
 msgctxt "#30002"
 msgid "No station is playing"
 msgstr "No station is playing"
+
+msgctxt "#30010"
+msgid "Display"
+msgstr ""
+
+msgctxt "#30011"
+msgid "Full screen"
+msgstr ""
+
+msgctxt "#30012"
+msgid "Logo moves to another corner every (seconds)"
+msgstr ""
+
+msgctxt "#30013"
+msgid "Approximate time between two corner changes of the station logo, with ±20 seconds of variation (at most a third of the time)."
+msgstr ""
+
+msgctxt "#30014"
+msgid "Release date"
+msgstr ""
+
+msgctxt "#30015"
+msgid "How the release date of the track is shown."
+msgstr ""
+
+msgctxt "#30016"
+msgid "Full (DD.MM.YYYY)"
+msgstr ""
+
+msgctxt "#30017"
+msgid "Year only"
+msgstr ""
+
+msgctxt "#30020"
+msgid "Track data"
+msgstr ""
+
+msgctxt "#30021"
+msgid "Polling"
+msgstr ""
+
+msgctxt "#30022"
+msgid "Fetch track data every (seconds)"
+msgstr ""
+
+msgctxt "#30023"
+msgid "How often the track data of the current station is refreshed."
+msgstr ""
+
+msgctxt "#30024"
+msgid "Sources for cover and release date"
+msgstr ""
+
+msgctxt "#30025"
+msgid "iTunes"
+msgstr ""
+
+msgctxt "#30026"
+msgid "MusicBrainz and Cover Art Archive"
+msgstr ""
+
+msgctxt "#30027"
+msgid "Deezer"
+msgstr ""
+
+msgctxt "#30030"
+msgid "Stream"
+msgstr ""
+
+msgctxt "#30031"
+msgid "Playback"
+msgstr ""
+
+msgctxt "#30032"
+msgid "Stream quality"
+msgstr ""
+
+msgctxt "#30033"
+msgid "AAC usually sounds better at the same bitrate, MP3 works on every device. Applies from the next station start."
+msgstr ""
+
+msgctxt "#30034"
+msgid "MP3 (128 kbit/s)"
+msgstr ""
+
+msgctxt "#30035"
+msgid "AAC"
+msgstr ""

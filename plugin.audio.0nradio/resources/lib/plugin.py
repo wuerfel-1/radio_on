@@ -5,7 +5,7 @@ import xbmc
 import xbmcgui
 import xbmcplugin
 
-from . import items
+from . import config, items
 from . import stations as st
 from .app import ADDON, ADDON_ID, load_stations, log
 
@@ -30,7 +30,7 @@ def play(handle, slug):
         xbmcplugin.setResolvedUrl(handle, False, xbmcgui.ListItem())
         return
     log(f"Spiele {s['name']}")
-    xbmcplugin.setResolvedUrl(handle, True, items.playable(s))
+    xbmcplugin.setResolvedUrl(handle, True, items.playable(s, config.load(ADDON).quality))
     # Vollbild-Fenster im eigenen Skript starten; es wartet, bis die Wiedergabe laeuft
     xbmc.executebuiltin(f"RunScript({ADDON_ID},fullscreen,{s['slug']})")
 
