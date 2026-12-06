@@ -103,11 +103,17 @@ def make_station(tile, info):
     }
 
 
-def fetch_now_playing(api_url, timeout=5):
-    """Aktueller Titel laut Now-Playing-JSON des Senders: (Interpret, Titel); ('', '') wenn unbekannt."""
+def fetch_current(api_url, timeout=5):
+    """Aktueller Titel laut Now-Playing-JSON: {'artist', 'title', 'duration'} (leere Texte, wenn unbekannt)."""
     data = json.loads(decode(fetch(api_url, timeout)))
     cur = (data.get("items") or {}).get("current") or {}
-    return (cur.get("artist") or "").strip(), (cur.get("title") or "").strip()
+    return {k: (cur.get(k) or "").strip() for k in ("artist", "title", "duration")}
+
+
+def fetch_now_playing(api_url, timeout=5):
+    """Wie fetch_current, nur als Paar (Interpret, Titel)."""
+    cur = fetch_current(api_url, timeout)
+    return cur["artist"], cur["title"]
 
 
 def _fetch_info(tile):

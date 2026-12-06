@@ -5,7 +5,7 @@ import time
 import xbmc
 import xbmcgui
 
-from . import items, session, source
+from . import items, lookup, session
 
 INFO_SECONDS = 5        # Dauer der Info-Einblendung (OK-Taste)
 POLL_SECONDS = 12       # Abfrage der Titeldaten
@@ -20,7 +20,9 @@ LOGO_CONTROL = 100
 class RadioWindow(xbmcgui.WindowXML):
     """Instanz erzeugen, dann configure() aufrufen, dann doModal()."""
 
-    def configure(self, stations, slug, player=None, rng=None):
+    def configure(self, stations, slug, player=None, rng=None, engine=None, date_mode="full"):
+        self.engine = engine
+        self.date_mode = date_mode
         self.nav = session.StationNav(stations, slug)
         self.corners = session.CornerScheduler(**({"rng": rng} if rng else {}))
         self.player = player or xbmc.Player()
@@ -123,21 +125,24 @@ class RadioWindow(xbmcgui.WindowXML):
         self._logo.setPosition(*self.corners.position)
         self.setProperty("LogoHidden", "")
 
-    # ----- Titeldaten (einfache Fassung; die volle Kette mit Cover/Datum folgt in Schritt 6) -----
+    # ----- Titeldaten (Kette in nowplaying.py) -----
     def _poll_once(self, station):
         try:
-            if not station.get("api"):
+            if self.engine is None:
                 return
-            artist, title = source.fetch_now_playing(station["api"])
+            track = self.engine.current(station)
         except Exception:
             return  # Netzfehler: Anzeige bleibt wie sie ist
         finally:
             self._poll_busy = False
         if station["slug"] != self.nav.current["slug"]:
             return  # Sender wurde inzwischen gewechselt
-        if artist and title:
-            self._set_track(title, artist, "", station["logo"], "")
-        else:  # Werbung/Jingle/leer: nur Senderlogo + Sendername
+        if track.kind == "track":
+            self._set_track(track.title, track.artist, lookup.format_date(track.date, self.date_mode),
+                            track.cover or station["logo"], track.background)
+        elif track.kind == "title":  # nur Text (ICY ohne Interpret)
+            self._set_track(track.title, "", "", station["logo"], "")
+        else:  # Werbung/Jingle/unbekannt: nur Senderlogo + Sendername
             self._set_track(station["name"], "", "", station["logo"], "")
 
     # ----- Hintergrund-Takt (jede Sekunde) -----

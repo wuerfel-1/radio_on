@@ -1,12 +1,27 @@
 """Einstieg des Vollbild-Skripts: RunScript(plugin.audio.0nradio,fullscreen[,slug])."""
+import os
+
 import xbmc
 import xbmcgui
 
-from . import app, session
+from . import app, cache, nowplaying, session
 from .window import RadioWindow
 
 WAIT_SECONDS = 15           # so lange wird auf den Start der Wiedergabe gewartet
 GUARD_PROPERTY = "0nradio.window"
+
+
+def kodi_tag_provider(player):
+    """Erste ICY-Quelle: was Kodi selbst aus dem Stream gelesen hat (Interpret, Titel)."""
+    def provider(station):
+        tag = player.getMusicInfoTag()
+        return tag.getArtist() or "", tag.getTitle() or ""
+    return provider
+
+
+def build_engine(player):
+    track_cache = cache.TrackCache(os.path.join(app.PROFILE, "cache.json"))
+    return nowplaying.NowPlaying(track_cache, icy_providers=[kodi_tag_provider(player), nowplaying.own_icy_provider])
 
 
 def main(args):
@@ -31,7 +46,7 @@ def main(args):
         xbmcgui.Dialog().notification("0N Radio", app.ADDON.getLocalizedString(30002), xbmcgui.NOTIFICATION_INFO, 3000)
         return
     window = RadioWindow("radio_fullscreen.xml", app.ADDON_PATH, "default", "1080i")
-    window.configure(stations, slug, player)
+    window.configure(stations, slug, player, engine=build_engine(player))
     home.setProperty(GUARD_PROPERTY, "1")
     xbmc.executebuiltin("InhibitScreensaver(true)")
     try:

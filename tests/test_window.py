@@ -4,7 +4,7 @@ import random
 import pytest
 
 from conftest import ADDON, FakePlayer, install_kodi_stubs
-from resources.lib import session, source, stations
+from resources.lib import nowplaying, session, stations
 
 
 @pytest.fixture
@@ -65,41 +65,82 @@ def test_logo_moves_to_other_corner_with_fade(win):
     assert win._logo.pos == session.CORNERS[win.corners.corner] and win.props["LogoHidden"] == ""
 
 
-def test_poll_shows_track_text_with_station_logo_as_cover(win, monkeypatch):
-    monkeypatch.setattr(source, "fetch_now_playing", lambda api: ("2 Eivissa", "Oh La La La"))
+class FakeEngine:
+    def __init__(self, track=None, error=None):
+        self.track, self.error, self.calls = track, error, []
+
+    def current(self, station):
+        self.calls.append(station["slug"])
+        if self.error:
+            raise self.error
+        return self.track
+
+
+def track(kind="track", artist="2 Eivissa", title="Oh La La La", date="1999-05-03", cover="C", background="B"):
+    return nowplaying.Track(kind, artist, title, date, cover, background, "json")
+
+
+def test_poll_shows_cover_text_date_and_blur_background(win):
+    win.engine = FakeEngine(track())
     win._poll_busy = True
     win._poll_once(win.nav.current)
     assert (win.props["Title"], win.props["Artist"]) == ("Oh La La La", "2 Eivissa")
-    assert win.props["CoverImage"] == win.nav.current["logo"] and not win._poll_busy
-    assert win.props["Changing"] == ""  # Ausblenden wieder aufgehoben
+    assert win.props["Date"] == "03.05.1999" and win.props["CoverImage"] == "C" and win.props["BackgroundImage"] == "B"
+    assert win.props["Changing"] == "" and not win._poll_busy
 
 
-def test_poll_empty_title_falls_back_to_station(win, monkeypatch):
-    monkeypatch.setattr(source, "fetch_now_playing", lambda api: ("", ""))
+def test_poll_date_format_year_only(win):
+    win.engine, win.date_mode = FakeEngine(track()), "year"
     win._poll_once(win.nav.current)
-    assert win.props["Title"] == win.nav.current["name"] and win.props["Artist"] == ""
+    assert win.props["Date"] == "1999"
 
 
-def test_poll_error_keeps_display(win, monkeypatch):
-    def boom(api):
-        raise OSError("offline")
-    monkeypatch.setattr(source, "fetch_now_playing", boom)
+def test_poll_without_cover_shows_station_logo_large(win):
+    win.engine = FakeEngine(track(cover="", background="", date=""))
+    win._poll_once(win.nav.current)
+    assert win.props["CoverImage"] == win.nav.current["logo"] and win.props["BackgroundImage"] == "" and win.props["Date"] == ""
+
+
+def test_poll_jingle_shows_only_logo_and_station_name(win):
+    win.engine = FakeEngine(nowplaying.STATION_TRACK)
+    win._poll_once(win.nav.current)
+    assert win.props["Title"] == win.nav.current["name"] and win.props["Artist"] == "" and win.props["Date"] == ""
+
+
+def test_poll_title_only_has_no_artist_or_date(win):
+    win.engine = FakeEngine(track("title", artist="", date="", cover="", background=""))
+    win._poll_once(win.nav.current)
+    assert win.props["Title"] == "Oh La La La" and win.props["Artist"] == "" and win.props["CoverImage"] == win.nav.current["logo"]
+
+
+def test_poll_error_keeps_display(win):
+    win.engine = FakeEngine(error=OSError("offline"))
     win._poll_busy = True
     win._poll_once(win.nav.current)
     assert win.props["Title"] == win.nav.current["name"] and not win._poll_busy
 
 
-def test_poll_result_for_old_station_is_dropped(win, monkeypatch):
+def test_poll_result_for_old_station_is_dropped(win):
     old = win.nav.current
-    monkeypatch.setattr(source, "fetch_now_playing", lambda api: ("A", "B"))
+    win.engine = FakeEngine(track())
     win.nav.step(1)
     win._poll_once(old)
-    assert win.props["Title"] != "B"
+    assert win.props["Title"] != "Oh La La La"
 
 
-def test_station_without_api_stays_on_logo(win, monkeypatch):
-    edm = next(s for s in win.nav.stations if s["slug"] == "0n-edm")
-    win.nav.select("0n-edm")
-    monkeypatch.setattr(source, "fetch_now_playing", lambda api: pytest.fail("darf nicht abgefragt werden"))
-    win._poll_once(edm)
-    assert win.props["Title"] != "" and win.nav.current["slug"] == "0n-edm"
+def test_station_switch_polls_immediately_and_resets_display(win):
+    win.engine = FakeEngine(track())
+    win._poll_once(win.nav.current)
+    win.handle_action(4)  # naechster Sender
+    assert win._next_poll == 0.0 and win.props["Title"] == win.nav.current["name"] and win.props["Date"] == ""
+    assert win.props["BackgroundImage"] == ""
+
+
+def test_same_state_does_not_fade_again(win):
+    win.engine = FakeEngine(track())
+    win._poll_once(win.nav.current)
+    changes = []
+    orig = win.setProperty
+    win.setProperty = lambda k, v: (changes.append(k), orig(k, v))
+    win._poll_once(win.nav.current)
+    assert "Changing" not in changes  # keine neue Ueberblendung ohne Aenderung
