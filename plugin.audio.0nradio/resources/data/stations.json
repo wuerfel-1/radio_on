@@ -1,0 +1,527 @@
+{
+ "updated": 1796591517,
+ "stations": [
+  {
+   "slug": "0n-radio",
+   "name": "0N Radio",
+   "genre": "Hauptprogramm",
+   "stream": "https://0n-radio.radionetz.de/0n-radio_web.mp3",
+   "fallback": "https://0n-radio.radionetz.de/0n-radio.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-radio_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-radio.json"
+  },
+  {
+   "slug": "0n-50s",
+   "name": "0N 50s",
+   "genre": "50er Jahre",
+   "stream": "https://0n-50s.radionetz.de/0n-50s_web.mp3",
+   "fallback": "https://0n-50s.radionetz.de/0n-50s.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-50s_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-50s.json"
+  },
+  {
+   "slug": "0n-60s",
+   "name": "0N 60s",
+   "genre": "60er Jahre",
+   "stream": "https://0n-60s.radionetz.de/0n-60s_web.mp3",
+   "fallback": "https://0n-60s.radionetz.de/0n-60s.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-60s_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-60s.json"
+  },
+  {
+   "slug": "0n-70s",
+   "name": "0N 70s",
+   "genre": "70er Jahre",
+   "stream": "https://0n-70s.radionetz.de/0n-70s_web.mp3",
+   "fallback": "https://0n-70s.radionetz.de/0n-70s.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-70s_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-70s.json"
+  },
+  {
+   "slug": "0n-80s",
+   "name": "0N 80s",
+   "genre": "80er Jahre",
+   "stream": "https://0n-80s.radionetz.de/0n-80s_web.mp3",
+   "fallback": "https://0n-80s.radionetz.de/0n-80s.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-80s_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-80s.json"
+  },
+  {
+   "slug": "0n-90s",
+   "name": "0N 90s",
+   "genre": "90er Jahre",
+   "stream": "https://0n-90s.radionetz.de/0n-90s_web.mp3",
+   "fallback": "https://0n-90s.radionetz.de/0n-90s.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-90s_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-90s.json"
+  },
+  {
+   "slug": "0n-2000s",
+   "name": "0N 2000s",
+   "genre": "2000er Jahre",
+   "stream": "https://0n-2000s.radionetz.de/0n-2000s_web.mp3",
+   "fallback": "https://0n-2000s.radionetz.de/0n-2000s.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-2000s_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-2000s.json"
+  },
+  {
+   "slug": "0n-2010s",
+   "name": "0N 2010s",
+   "genre": "2010er Jahre",
+   "stream": "https://0n-2010s.radionetz.de/0n-2010s_web.mp3",
+   "fallback": "https://0n-2010s.radionetz.de/0n-2010s.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-2010s_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-2010s.json"
+  },
+  {
+   "slug": "0n-black",
+   "name": "0N Black",
+   "genre": "Black Music",
+   "stream": "https://0n-black.radionetz.de/0n-black_web.mp3",
+   "fallback": "https://0n-black.radionetz.de/0n-black.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-black_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-black.json"
+  },
+  {
+   "slug": "0n-blues",
+   "name": "0N Blues",
+   "genre": "Blues",
+   "stream": "https://0n-blues.radionetz.de/0n-blues_web.mp3",
+   "fallback": "https://0n-blues.radionetz.de/0n-blues.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-blues_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-blues.json"
+  },
+  {
+   "slug": "0n-charts",
+   "name": "0N Charts",
+   "genre": "Charts",
+   "stream": "https://0n-charts.radionetz.de/0n-charts_web.mp3",
+   "fallback": "https://0n-charts.radionetz.de/0n-charts.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-charts_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-charts.json"
+  },
+  {
+   "slug": "0n-chillout",
+   "name": "0N Chillout",
+   "genre": "Chillout",
+   "stream": "https://0n-chillout.radionetz.de/0n-chillout_web.mp3",
+   "fallback": "https://0n-chillout.radionetz.de/0n-chillout.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-chillout_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-chillout.json"
+  },
+  {
+   "slug": "0n-christmas",
+   "name": "0N Christmas",
+   "genre": "Weihnachten",
+   "stream": "https://0n-christmas.radionetz.de/0n-christmas_web.mp3",
+   "fallback": "https://0n-christmas.radionetz.de/0n-christmas.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-christmas_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-christmas.json"
+  },
+  {
+   "slug": "0n-classicrock",
+   "name": "0N Classic Rock",
+   "genre": "Classic Rock",
+   "stream": "https://0n-classicrock.radionetz.de/0n-classicrock_web.mp3",
+   "fallback": "https://0n-classicrock.radionetz.de/0n-classicrock.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-classic-rock_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-classicrock.json"
+  },
+  {
+   "slug": "0n-country",
+   "name": "0N Country",
+   "genre": "Country",
+   "stream": "https://0n-country.radionetz.de/0n-country_web.mp3",
+   "fallback": "https://0n-country.radionetz.de/0n-country.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-country_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-country.json"
+  },
+  {
+   "slug": "0n-dance",
+   "name": "0N Dance",
+   "genre": "Dance",
+   "stream": "https://0n-dance.radionetz.de/0n-dance_web.mp3",
+   "fallback": "https://0n-dance.radionetz.de/0n-dance.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-dance_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-dance.json"
+  },
+  {
+   "slug": "0n-deutschpop",
+   "name": "0N Deutsch Pop",
+   "genre": "Deutsch Pop",
+   "stream": "https://0n-deutschpop.radionetz.de/0n-deutschpop_web.mp3",
+   "fallback": "https://0n-deutschpop.radionetz.de/0n-deutschpop.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-deutsch-pop_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-deutschpop.json"
+  },
+  {
+   "slug": "0n-deutschrap",
+   "name": "0N Deutsch Rap",
+   "genre": "Deutsch Rap",
+   "stream": "https://0n-deutschrap.radionetz.de/0n-deutschrap_web.mp3",
+   "fallback": "https://0n-deutschrap.radionetz.de/0n-deutschrap.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-deutsch-rap_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-deutschrap.json"
+  },
+  {
+   "slug": "0n-deutschrock",
+   "name": "0N Deutsch Rock",
+   "genre": "Deutsch Rock",
+   "stream": "https://0n-deutschrock.radionetz.de/0n-deutschrock_web.mp3",
+   "fallback": "https://0n-deutschrock.radionetz.de/0n-deutschrock.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-deutsch-rock_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-deutschrock.json"
+  },
+  {
+   "slug": "0n-disco",
+   "name": "0N Disco",
+   "genre": "Disco",
+   "stream": "https://0n-disco.radionetz.de/0n-disco_web.mp3",
+   "fallback": "https://0n-disco.radionetz.de/0n-disco.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-disco_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-disco.json"
+  },
+  {
+   "slug": "0n-edm",
+   "name": "0N EDM",
+   "genre": "EDM (Stream wie 0N Dance)",
+   "stream": "https://0n-edm.radionetz.de/0n-edm.mp3",
+   "fallback": "https://0n-edm.radionetz.de/0n-edm.aac",
+   "logo": "https://www.0nradio.com/logos/0n-dance_600x600.jpg",
+   "api": ""
+  },
+  {
+   "slug": "0n-electro",
+   "name": "0N Electro",
+   "genre": "Electro",
+   "stream": "https://0n-electro.radionetz.de/0n-electro_web.mp3",
+   "fallback": "https://0n-electro.radionetz.de/0n-electro.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-electro_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-electro.json"
+  },
+  {
+   "slug": "0n-evergreens",
+   "name": "0N Evergreens",
+   "genre": "Evergreens",
+   "stream": "https://0n-evergreens.radionetz.de/0n-evergreens_web.mp3",
+   "fallback": "https://0n-evergreens.radionetz.de/0n-evergreens.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-evergreens_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-evergreens.json"
+  },
+  {
+   "slug": "0n-gay",
+   "name": "0N Gay",
+   "genre": "",
+   "stream": "https://0n-gay.radionetz.de/0n-gay_web.mp3",
+   "fallback": "https://0n-gay.radionetz.de/0n-gay.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-gay_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-gay.json"
+  },
+  {
+   "slug": "0n-gold",
+   "name": "0N Gold",
+   "genre": "Gold",
+   "stream": "https://0n-gold.radionetz.de/0n-gold_web.mp3",
+   "fallback": "https://0n-gold.radionetz.de/0n-gold.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-gold_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-gold.json"
+  },
+  {
+   "slug": "0n-gothic",
+   "name": "0N Gothic",
+   "genre": "Gothic",
+   "stream": "https://0n-gothic.radionetz.de/0n-gothic_web.mp3",
+   "fallback": "https://0n-gothic.radionetz.de/0n-gothic.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-gothic_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-gothic.json"
+  },
+  {
+   "slug": "0n-greatesthits",
+   "name": "0N Greatest Hits",
+   "genre": "Greatest Hits",
+   "stream": "https://0n-greatesthits.radionetz.de/0n-greatesthits_web.mp3",
+   "fallback": "https://0n-greatesthits.radionetz.de/0n-greatesthits.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-greatest-hits_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-greatesthits.json"
+  },
+  {
+   "slug": "0n-heavymetal",
+   "name": "0N Heavy Metal",
+   "genre": "Heavy Metal",
+   "stream": "https://0n-heavymetal.radionetz.de/0n-heavymetal_web.mp3",
+   "fallback": "https://0n-heavymetal.radionetz.de/0n-heavymetal.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-heavy-metal_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-heavymetal.json"
+  },
+  {
+   "slug": "0n-hits",
+   "name": "0N Hits",
+   "genre": "Hits",
+   "stream": "https://0n-hits.radionetz.de/0n-hits.mp3",
+   "fallback": "",
+   "logo": "https://www.0nradio.com/logos/0n-hits_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-hits.json"
+  },
+  {
+   "slug": "0n-hot",
+   "name": "0N Hot",
+   "genre": "Aktuelle Hits",
+   "stream": "https://0n-hot.radionetz.de/0n-hot_web.mp3",
+   "fallback": "https://0n-hot.radionetz.de/0n-hot.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-hot_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-hot.json"
+  },
+  {
+   "slug": "0n-house",
+   "name": "0N House",
+   "genre": "House",
+   "stream": "https://0n-house.radionetz.de/0n-house_web.mp3",
+   "fallback": "https://0n-house.radionetz.de/0n-house.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-house_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-house.json"
+  },
+  {
+   "slug": "0n-indie",
+   "name": "0N Indie",
+   "genre": "Indie",
+   "stream": "https://0n-indie.radionetz.de/0n-indie_web.mp3",
+   "fallback": "https://0n-indie.radionetz.de/0n-indie.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-indie_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-indie.json"
+  },
+  {
+   "slug": "0n-jazz",
+   "name": "0N Jazz",
+   "genre": "Jazz",
+   "stream": "https://0n-jazz.radionetz.de/0n-jazz_web.mp3",
+   "fallback": "https://0n-jazz.radionetz.de/0n-jazz.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-jazz_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-jazz.json"
+  },
+  {
+   "slug": "0n-jukebox",
+   "name": "0N Jukebox",
+   "genre": "Jukebox",
+   "stream": "https://0n-jukebox.radionetz.de/0n-jukebox_web.mp3",
+   "fallback": "https://0n-jukebox.radionetz.de/0n-jukebox.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-jukebox_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-jukebox.json"
+  },
+  {
+   "slug": "0n-kpop",
+   "name": "0N K-Pop",
+   "genre": "K-Pop",
+   "stream": "https://0n-kpop.radionetz.de/0n-kpop_web.mp3",
+   "fallback": "https://0n-kpop.radionetz.de/0n-kpop.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-k-pop_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-kpop.json"
+  },
+  {
+   "slug": "0n-klassik",
+   "name": "0N Klassik",
+   "genre": "Klassik",
+   "stream": "https://0n-klassik.radionetz.de/0n-klassik_web.mp3",
+   "fallback": "https://0n-klassik.radionetz.de/0n-klassik.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-klassik_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-klassik.json"
+  },
+  {
+   "slug": "0n-latin",
+   "name": "0N Latin",
+   "genre": "Latin",
+   "stream": "https://0n-latin.radionetz.de/0n-latin_web.mp3",
+   "fallback": "https://0n-latin.radionetz.de/0n-latin.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-latin_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-latin.json"
+  },
+  {
+   "slug": "0n-lounge",
+   "name": "0N Lounge",
+   "genre": "Lounge",
+   "stream": "https://0n-lounge.radionetz.de/0n-lounge_web.mp3",
+   "fallback": "https://0n-lounge.radionetz.de/0n-lounge.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-lounge_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-lounge.json"
+  },
+  {
+   "slug": "0n-love",
+   "name": "0N Love",
+   "genre": "Love Songs",
+   "stream": "https://0n-love.radionetz.de/0n-love_web.mp3",
+   "fallback": "https://0n-love.radionetz.de/0n-love.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-love_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-love.json"
+  },
+  {
+   "slug": "0n-movies",
+   "name": "0N Movies",
+   "genre": "Filmmusik",
+   "stream": "https://0n-movies.radionetz.de/0n-movies_web.mp3",
+   "fallback": "https://0n-movies.radionetz.de/0n-movies.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-movies_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-movies.json"
+  },
+  {
+   "slug": "0n-newwave",
+   "name": "0N New Wave",
+   "genre": "New Wave",
+   "stream": "https://0n-newwave.radionetz.de/0n-newwave_web.mp3",
+   "fallback": "https://0n-newwave.radionetz.de/0n-newwave.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-new-wave_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-newwave.json"
+  },
+  {
+   "slug": "0n-oldies",
+   "name": "0N Oldies",
+   "genre": "Oldies",
+   "stream": "https://0n-oldies.radionetz.de/0n-oldies_web.mp3",
+   "fallback": "https://0n-oldies.radionetz.de/0n-oldies.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-oldies_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-oldies.json"
+  },
+  {
+   "slug": "0n-party",
+   "name": "0N Party",
+   "genre": "Party",
+   "stream": "https://0n-party.radionetz.de/0n-party_web.mp3",
+   "fallback": "https://0n-party.radionetz.de/0n-party.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-party_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-party.json"
+  },
+  {
+   "slug": "0n-pop",
+   "name": "0N Pop",
+   "genre": "Pop",
+   "stream": "https://0n-pop.radionetz.de/0n-pop_web.mp3",
+   "fallback": "https://0n-pop.radionetz.de/0n-pop.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-pop_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-pop.json"
+  },
+  {
+   "slug": "0n-reggae",
+   "name": "0N Reggae",
+   "genre": "Reggae",
+   "stream": "https://0n-reggae.radionetz.de/0n-reggae_web.mp3",
+   "fallback": "https://0n-reggae.radionetz.de/0n-reggae.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-reggae_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-reggae.json"
+  },
+  {
+   "slug": "0n-relax",
+   "name": "0N Relax",
+   "genre": "Relax",
+   "stream": "https://0n-relax.radionetz.de/0n-relax_web.mp3",
+   "fallback": "https://0n-relax.radionetz.de/0n-relax.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-relax_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-relax.json"
+  },
+  {
+   "slug": "0n-rock",
+   "name": "0N Rock",
+   "genre": "Rock",
+   "stream": "https://0n-rock.radionetz.de/0n-rock_web.mp3",
+   "fallback": "https://0n-rock.radionetz.de/0n-rock.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-rock_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-rock.json"
+  },
+  {
+   "slug": "0n-schlager",
+   "name": "0N Schlager",
+   "genre": "Schlager",
+   "stream": "https://0n-schlager.radionetz.de/0n-schlager_web.mp3",
+   "fallback": "https://0n-schlager.radionetz.de/0n-schlager.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-schlager_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-schlager.json"
+  },
+  {
+   "slug": "0n-schlagergold",
+   "name": "0N Schlager Gold",
+   "genre": "Schlager",
+   "stream": "https://0n-schlagergold.radionetz.de/0n-schlagergold_web.mp3",
+   "fallback": "https://0n-schlagergold.radionetz.de/0n-schlagergold.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-schlager-gold_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-schlagergold.json"
+  },
+  {
+   "slug": "0n-schlagerkult",
+   "name": "0N Schlager Kult",
+   "genre": "Schlager",
+   "stream": "https://0n-schlagerkult.radionetz.de/0n-schlagerkult_web.mp3",
+   "fallback": "https://0n-schlagerkult.radionetz.de/0n-schlagerkult.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-schlager-kult_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-schlagerkult.json"
+  },
+  {
+   "slug": "0n-smoothjazz",
+   "name": "0N Smooth Jazz",
+   "genre": "Smooth Jazz",
+   "stream": "https://0n-smoothjazz.radionetz.de/0n-smoothjazz_web.mp3",
+   "fallback": "https://0n-smoothjazz.radionetz.de/0n-smoothjazz.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-smooth-jazz_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-smoothjazz.json"
+  },
+  {
+   "slug": "0n-softpop",
+   "name": "0N Soft Pop",
+   "genre": "Soft Pop",
+   "stream": "https://0n-softpop.radionetz.de/0n-softpop_web.mp3",
+   "fallback": "https://0n-softpop.radionetz.de/0n-softpop.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-soft-pop_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-softpop.json"
+  },
+  {
+   "slug": "0n-softrock",
+   "name": "0N Soft Rock",
+   "genre": "Soft Rock",
+   "stream": "https://0n-softrock.radionetz.de/0n-softrock_web.mp3",
+   "fallback": "https://0n-softrock.radionetz.de/0n-softrock.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-soft-rock_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-softrock.json"
+  },
+  {
+   "slug": "0n-techno",
+   "name": "0N Techno",
+   "genre": "Techno",
+   "stream": "https://0n-techno.radionetz.de/0n-techno_web.mp3",
+   "fallback": "https://0n-techno.radionetz.de/0n-techno.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-techno_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-techno.json"
+  },
+  {
+   "slug": "0n-top40",
+   "name": "0N Top 40",
+   "genre": "Top 40",
+   "stream": "https://0n-top40.radionetz.de/0n-top40_web.mp3",
+   "fallback": "https://0n-top40.radionetz.de/0n-top40.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-top-40_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-top40.json"
+  },
+  {
+   "slug": "0n-volksmusik",
+   "name": "0N Volksmusik",
+   "genre": "Volksmusik",
+   "stream": "https://0n-volksmusik.radionetz.de/0n-volksmusik_web.mp3",
+   "fallback": "https://0n-volksmusik.radionetz.de/0n-volksmusik.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-volksmusik_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-volksmusik.json"
+  },
+  {
+   "slug": "0n-weihnachten",
+   "name": "0N Weihnachten",
+   "genre": "Weihnachten",
+   "stream": "https://0n-weihnachten.radionetz.de/0n-weihnachten_web.mp3",
+   "fallback": "https://0n-weihnachten.radionetz.de/0n-weihnachten.mp3",
+   "logo": "https://www.0nradio.com/logos/0n-weihnachten_600x600.jpg",
+   "api": "https://www.0nradio.com/now_playing/0n-weihnachten.json"
+  },
+  {
+   "slug": "burnfm",
+   "name": "BurnFM",
+   "genre": "",
+   "stream": "https://burnfm.radionetz.de/burn-fm_web.mp3",
+   "fallback": "https://burnfm.radionetz.de/burn-fm.mp3",
+   "logo": "https://www.1aradio.com/logos/burnfm.jpg",
+   "api": "https://www.burn-fm.de/now_playing/burnfm.json"
+  }
+ ]
+}
