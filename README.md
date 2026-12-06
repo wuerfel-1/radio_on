@@ -9,11 +9,11 @@ Das Addon speichert seine Daten nur lokal in Kodi (Addon-Datenordner) und sendet
 ## Installation in Kodi (nach der Veröffentlichung)
 
 1. Einstellungen → System → Addons → „Unbekannte Quellen" erlauben.
-2. Direkt-Download der Repository-ZIP: `<DOWNLOAD-LINK folgt nach der Veröffentlichung>`
+2. Direkt-Download der Repository-ZIP: <https://wuerfel-1.github.io/radio_on/repository.radio_on-1.0.0.zip>
 3. In Kodi: Addons → Aus ZIP-Datei installieren → `repository.radio_on-x.y.z.zip` wählen.
 4. Addons → Aus Repository installieren → *radio_on Repository* → Musik-Addons → *0N Radio*.
 
-Alternativ als Dateiquelle: Einstellungen → Dateimanager → Quelle hinzufügen → `<QUELL-URL folgt>`.
+Alternativ als Dateiquelle: Einstellungen → Dateimanager → Quelle hinzufügen → `https://wuerfel-1.github.io/radio_on/`.
 
 ## Entwicklung
 

@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='utf-8'?>
+<addons>
+  <addon id="repository.radio_on" name="radio_on Repository" version="1.0.0" provider-name="radio_on">
+    <extension point="xbmc.addon.repository" name="radio_on Repository">
+      <dir>
+        <info compressed="false">https://wuerfel-1.github.io/radio_on/addons.xml</info>
+        <checksum>https://wuerfel-1.github.io/radio_on/addons.xml.md5</checksum>
+        <datadir zip="true">https://wuerfel-1.github.io/radio_on/</datadir>
+      </dir>
+    </extension>
+    <extension point="xbmc.addon.metadata">
+      <summary lang="de_DE">Repository für das Addon 0N Radio</summary>
+      <summary lang="en_GB">Repository for the 0N Radio add-on</summary>
+      <description lang="de_DE">Liefert das Audio-Addon 0N Radio und dessen Updates.</description>
+      <description lang="en_GB">Provides the 0N Radio audio add-on and its updates.</description>
+      <platform>all</platform>
+    </extension>
+  </addon>
+  <addon id="plugin.audio.0nradio" name="0N Radio" version="0.4.0" provider-name="radio_on">
+    <requires>
+      <import addon="xbmc.python" version="3.0.0" />
+    </requires>
+    <extension point="xbmc.python.pluginsource" library="main.py">
+      <provides>audio</provides>
+    </extension>
+    <extension point="xbmc.python.script" library="fullscreen_main.py" />
+    <extension point="xbmc.addon.metadata">
+      <summary lang="de_DE">Webradio-Familie 0N Radio</summary>
+      <summary lang="en_GB">0N Radio web radio family</summary>
+      <description lang="de_DE">Inoffizielles Addon für die Sender von 0N Radio. Alle Daten stammen aus öffentlichen Quellen im Internet.</description>
+      <description lang="en_GB">Unofficial add-on for the 0N Radio stations. All data comes from public internet sources.</description>
+      <platform>all</platform>
+    </extension>
+  </addon>
+</addons>
