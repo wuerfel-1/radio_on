@@ -1,14 +1,14 @@
 """Einstieg des Vollbild-Skripts: RunScript(plugin.audio.0nradio,fullscreen[,slug])."""
 import os
+import time
 
 import xbmc
 import xbmcgui
 
 from . import app, cache, config, nowplaying, session
-from .window import RadioWindow
+from .window import GUARD_PROPERTY, GUARD_STALE, RadioWindow
 
 WAIT_SECONDS = 15           # so lange wird auf den Start der Wiedergabe gewartet
-GUARD_PROPERTY = "0nradio.window"
 DIALOG_WAIT = 12            # so lange wird auf das Ende offener Dialoge (z. B. "Bitte warten") gewartet
 OPEN_ATTEMPTS = 4           # Kodi lehnt das Fenster ab, solange ein modaler Dialog offen ist: erneut versuchen
 
@@ -34,6 +34,14 @@ def show_window(window, monitor, player, attempts=OPEN_ATTEMPTS):
     return False
 
 
+def guard_active(value, now=None):
+    """Laeuft schon ein Fenster? Der Wert ist der Zeitstempel seines letzten Lebenszeichens; alte Werte zaehlen nicht."""
+    try:
+        return (now or time.time()) - float(value) < GUARD_STALE
+    except (TypeError, ValueError):
+        return False
+
+
 def kodi_tag_provider(player):
     """Erste ICY-Quelle: was Kodi selbst aus dem Stream gelesen hat (Interpret, Titel)."""
     def provider(station):
@@ -52,8 +60,10 @@ def main(args):
     """args = Argumente nach dem Skriptnamen, z. B. ['fullscreen', '0n-90s']."""
     slug = args[1] if len(args) > 1 else ""
     home = xbmcgui.Window(10000)
-    if home.getProperty(GUARD_PROPERTY):
-        return  # Fenster ist schon offen
+    if guard_active(home.getProperty(GUARD_PROPERTY)):
+        app.log("Vollbild: Fenster ist schon offen")
+        return
+    app.log(f"Vollbild: Start ({slug or 'laufender Sender'})")
     monitor, player = xbmc.Monitor(), xbmc.Player()
     waited = 0.0
     while not player.isPlayingAudio() and waited < WAIT_SECONDS and not monitor.abortRequested():
@@ -72,7 +82,7 @@ def main(args):
     window = RadioWindow("radio_fullscreen.xml", app.ADDON_PATH, "default", "1080i")
     cfg = config.load(app.ADDON)
     window.configure(stations, slug, player, engine=build_engine(player, cfg.sources), cfg=cfg)
-    home.setProperty(GUARD_PROPERTY, "1")
+    home.setProperty(GUARD_PROPERTY, str(time.time()))
     xbmc.executebuiltin("InhibitScreensaver(true)")
     try:
         show_window(window, monitor, player)

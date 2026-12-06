@@ -87,6 +87,14 @@ def install_kodi_stubs(profile):
     gui.ListItem = FakeListItem
     gui.WindowXML = FakeWindowXML
     gui.NOTIFICATION_INFO = "info"
+    home_props = {}
+
+    class FakeHome:
+        def __init__(self, wid=0): pass
+        def getProperty(self, k): return home_props.get(k, "")
+        def setProperty(self, k, v): home_props[k] = v
+        def clearProperty(self, k): home_props.pop(k, None)
+    gui.Window = FakeHome
     for name, value in (("ACTION_NAV_BACK", 92), ("ACTION_PREVIOUS_MENU", 10), ("ACTION_MOVE_UP", 3),
                         ("ACTION_MOVE_DOWN", 4), ("ACTION_SELECT_ITEM", 7), ("ACTION_PLAYER_PLAY", 79),
                         ("ACTION_PAUSE", 12), ("ACTION_STOP", 13)):

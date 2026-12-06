@@ -178,3 +178,20 @@ def test_window_flag_set_by_oninit(win):
     assert w.opened is False
     w.onInit()
     assert w.opened is True
+
+
+# ----- Doppelstart-Sperre mit Lebenszeichen -----
+def test_guard_is_active_only_while_heartbeat_is_fresh(tmp_path):
+    fs = fullscreen_module(tmp_path)
+    assert fs.guard_active("1000.0", now=1005.0) is True
+    assert fs.guard_active("1000.0", now=1000.0 + fs.GUARD_STALE + 1) is False  # haengengebliebenes Fenster
+    assert fs.guard_active("") is False and fs.guard_active("1") is False and fs.guard_active(None) is False
+
+
+def test_window_loop_tick_writes_heartbeat(win):
+    window, data = win
+    w = window.RadioWindow()
+    w.configure(data, "0n-90s", FakePlayer())
+    w._beat()
+    import xbmcgui
+    assert float(xbmcgui.Window(10000).getProperty(window.GUARD_PROPERTY)) > 0

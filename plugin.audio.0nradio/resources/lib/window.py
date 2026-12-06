@@ -14,6 +14,8 @@ FADE_LOGO = 0.8         # Sekunden Ausblenden vor dem Eckenwechsel
 ACTION_PLAYER_PLAYPAUSE = 229  # nicht in xbmcgui exportiert
 
 LOGO_CONTROL = 100
+GUARD_PROPERTY = "0nradio.window"   # auf dem Home-Fenster: Zeitstempel des letzten Lebenszeichens
+GUARD_STALE = 10                    # aelter als so viele Sekunden = Fenster ist nicht mehr offen
 
 
 class RadioWindow(xbmcgui.WindowXML):
@@ -147,11 +149,19 @@ class RadioWindow(xbmcgui.WindowXML):
         else:  # Werbung/Jingle/unbekannt: nur Senderlogo + Sendername
             self._set_track(station["name"], "", "", station["logo"], "")
 
+    def _beat(self):
+        """Lebenszeichen fuer die Doppelstart-Sperre: ein haengengebliebenes Fenster sperrt nicht fuer immer."""
+        try:
+            xbmcgui.Window(10000).setProperty(GUARD_PROPERTY, str(time.time()))
+        except Exception:
+            pass
+
     # ----- Hintergrund-Takt (jede Sekunde) -----
     def _loop(self):
         idle = 0
         while not self._stop.is_set() and not self._monitor.abortRequested():
             now = time.monotonic()
+            self._beat()
             if self.corners.due():
                 self._move_logo()
             if now >= self._next_poll and not self._poll_busy:
