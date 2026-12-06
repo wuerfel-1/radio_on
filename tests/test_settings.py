@@ -225,3 +225,12 @@ def test_service_declared_in_addon_xml():
     root = ET.parse(ADDON / "addon.xml").getroot()
     ext = {e.get("point"): e.get("library") for e in root.iter("extension")}
     assert ext["xbmc.service"] == "service_main.py" and (ADDON / "service_main.py").exists()
+
+
+def test_icon_and_fanart_declared_and_present():
+    root = ET.parse(ADDON / "addon.xml").getroot()
+    assets = {e.tag: e.text for e in root.find(".//assets")}
+    assert assets == {"icon": "resources/icon.png", "fanart": "resources/fanart.png"}
+    for rel in assets.values():
+        assert (ADDON / rel).read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+    assert (ADDON.parent / "repository.radio_on" / "icon.png").exists()

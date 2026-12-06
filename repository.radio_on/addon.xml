@@ -13,5 +13,8 @@
     <description lang="de_DE">Liefert das Audio-Addon 0N Radio und dessen Updates.</description>
     <description lang="en_GB">Provides the 0N Radio audio add-on and its updates.</description>
     <platform>all</platform>
+    <assets>
+      <icon>icon.png</icon>
+    </assets>
   </extension>
 </addon>

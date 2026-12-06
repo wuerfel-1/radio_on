@@ -14,9 +14,12 @@
       <description lang="de_DE">Liefert das Audio-Addon 0N Radio und dessen Updates.</description>
       <description lang="en_GB">Provides the 0N Radio audio add-on and its updates.</description>
       <platform>all</platform>
+      <assets>
+        <icon>icon.png</icon>
+      </assets>
     </extension>
   </addon>
-  <addon id="plugin.audio.0nradio" name="0N Radio" version="0.6.0" provider-name="radio_on">
+  <addon id="plugin.audio.0nradio" name="0N Radio" version="0.6.1" provider-name="radio_on">
     <requires>
       <import addon="xbmc.python" version="3.0.0" />
     </requires>
@@ -31,6 +34,10 @@
       <description lang="de_DE">Inoffizielles Addon für die Sender von 0N Radio. Alle Daten stammen aus öffentlichen Quellen im Internet.</description>
       <description lang="en_GB">Unofficial add-on for the 0N Radio stations. All data comes from public internet sources.</description>
       <platform>all</platform>
+      <assets>
+        <icon>resources/icon.png</icon>
+        <fanart>resources/fanart.png</fanart>
+      </assets>
     </extension>
   </addon>
 </addons>
