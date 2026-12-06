@@ -234,3 +234,43 @@ def test_icon_and_fanart_declared_and_present():
     for rel in assets.values():
         assert (ADDON / rel).read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
     assert (ADDON.parent / "repository.radio_on" / "icon.png").exists()
+
+
+# ----- Senderliste: Netz-Erneuerung blockiert nie Plugin/Vollbild -----
+def test_plugin_never_waits_for_network_refresh(tmp_path, monkeypatch):
+    from resources.lib import source
+    called = []
+    monkeypatch.setattr(source, "collect", lambda: called.append(1) or [])
+    install_kodi_stubs(tmp_path / "profile")
+    import sys
+    sys.modules.pop("resources.lib.app", None)
+    app = importlib.import_module("resources.lib.app")
+    assert len(app.load_stations()) == 58 and called == []   # ohne Netzabfrage sofort da
+    app.load_stations(refresh=True)
+    assert called == [1]                                     # nur der Dienst erneuert
+
+
+def test_refresh_loop_survives_errors_and_repeats(tmp_path):
+    svc = service_module(tmp_path)
+
+    class M:
+        def __init__(self): self.waits = []
+        def waitForAbort(self, t):
+            self.waits.append(t)
+            return len(self.waits) > 3
+
+    m, runs = M(), []
+
+    def load():
+        runs.append(1)
+        raise OSError("offline")
+
+    svc.refresh_loop(m, load)
+    assert runs == [1, 1, 1] and m.waits == [svc.REFRESH_FIRST, svc.REFRESH_EVERY, svc.REFRESH_EVERY, svc.REFRESH_EVERY]
+
+
+def test_station_file_with_bom_is_still_read(tmp_path):
+    src = (ADDON / "resources" / "data" / "stations.json").read_text(encoding="utf-8")
+    p = tmp_path / "stations.json"
+    p.write_bytes(b"\xef\xbb\xbf" + src.encode("utf-8"))
+    assert len(stations.read_json(str(p))) == 58

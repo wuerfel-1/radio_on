@@ -1,11 +1,15 @@
 """Dienst: Wechselt Kodi bei laufendem 0N-Sender in die Wiedergabeansicht (Player angeklickt, Sender gestartet),
 oeffnet stattdessen die eigene Vollbildansicht."""
+import threading
+
 import xbmc
 
 from . import app, session
 from .fullscreen import guard_active
 
 POLL_SECONDS = 0.5
+REFRESH_FIRST = 60          # Sekunden nach dem Start, dann alle REFRESH_EVERY
+REFRESH_EVERY = 6 * 3600
 
 
 class Trigger:
@@ -26,8 +30,21 @@ def playing_station(player, stations):
     return session.station_for_url(stations, player.getPlayingFile())
 
 
+def refresh_loop(monitor, load=None):
+    """Erneuert die Senderliste im Hintergrund (st.load prueft selbst, ob der Cache aelter als 24 h ist)."""
+    load = load or (lambda: app.load_stations(refresh=True))
+    wait = REFRESH_FIRST
+    while not monitor.waitForAbort(wait):
+        try:
+            load()
+        except Exception as exc:  # Netzfehler duerfen den Dienst nie beenden
+            app.log(f"Senderliste: Erneuern fehlgeschlagen ({exc})", xbmc.LOGWARNING)
+        wait = REFRESH_EVERY
+
+
 def run():
     monitor, player, trigger = xbmc.Monitor(), xbmc.Player(), Trigger()
+    threading.Thread(target=refresh_loop, args=(monitor,), name="0nradio-refresh", daemon=True).start()
     stations = None
     while not monitor.waitForAbort(POLL_SECONDS):
         visible = bool(xbmc.getCondVisibility("Window.IsActive(visualisation)"))

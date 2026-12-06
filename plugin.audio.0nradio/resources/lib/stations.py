@@ -32,7 +32,7 @@ def valid(station):
 def read_json(path):
     """Liest eine Senderdatei; None, wenn sie fehlt oder unbrauchbar ist."""
     try:
-        with open(path, encoding="utf-8") as fh:
+        with open(path, encoding="utf-8-sig") as fh:
             data = json.load(fh)
         items = data.get("stations") if isinstance(data, dict) else None
         if isinstance(items, list) and items and all(valid(s) for s in items):

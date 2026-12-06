@@ -19,7 +19,9 @@ def log(msg, level=xbmc.LOGINFO):
     xbmc.log(f"[0nradio] {msg}", level)
 
 
-def load_stations():
+def load_stations(refresh=False):
+    """Senderliste aus Cache oder mitgelieferter Datei, sofort. Das Erneuern per Netz (bis zu ~60 Abfragen) macht nur der
+    Hintergrunddienst (refresh=True); Plugin und Vollbild duerfen nie darauf warten."""
     if not xbmcvfs.exists(PROFILE):
         xbmcvfs.mkdirs(PROFILE)
-    return st.load(BUNDLED, CACHE)
+    return st.load(BUNDLED, CACHE, refresh=refresh)
