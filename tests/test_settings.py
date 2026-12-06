@@ -195,3 +195,33 @@ def test_window_loop_tick_writes_heartbeat(win):
     w._beat()
     import xbmcgui
     assert float(xbmcgui.Window(10000).getProperty(window.GUARD_PROPERTY)) > 0
+
+
+# ----- Dienst: Wiedergabeansicht -> eigene Vollbildansicht -----
+def service_module(tmp_path):
+    install_kodi_stubs(tmp_path / "profile")
+    import sys
+    sys.modules.pop("resources.lib.service", None)
+    return importlib.import_module("resources.lib.service")
+
+
+def test_trigger_fires_only_on_entering_the_playback_view(tmp_path):
+    t = service_module(tmp_path).Trigger()
+    assert t.should_open(False, True, False) is False
+    assert t.should_open(True, True, False) is True        # Player angeklickt / Sender gestartet
+    assert t.should_open(True, True, False) is False       # bleibt sichtbar: nicht erneut (sonst oeffnet "Zurueck" sofort wieder)
+    assert t.should_open(False, True, False) is False
+    assert t.should_open(True, True, False) is True        # erneut angeklickt
+
+
+def test_trigger_ignores_other_media_and_open_window(tmp_path):
+    t = service_module(tmp_path).Trigger()
+    assert t.should_open(True, False, False) is False      # fremde Musik
+    t = service_module(tmp_path).Trigger()
+    assert t.should_open(True, True, True) is False        # Fenster ist schon offen
+
+
+def test_service_declared_in_addon_xml():
+    root = ET.parse(ADDON / "addon.xml").getroot()
+    ext = {e.get("point"): e.get("library") for e in root.iter("extension")}
+    assert ext["xbmc.service"] == "service_main.py" and (ADDON / "service_main.py").exists()
