@@ -1,0 +1,163 @@
+"""Vollbild-Fenster: Cover, Titel, Interpret, Datum mittig; nur das Senderlogo wandert durch die Ecken."""
+import threading
+import time
+
+import xbmc
+import xbmcgui
+
+from . import items, session, source
+
+INFO_SECONDS = 5        # Dauer der Info-Einblendung (OK-Taste)
+POLL_SECONDS = 12       # Abfrage der Titeldaten
+IDLE_LIMIT = 10         # Sekunden ohne Wiedergabe, dann schliesst das Fenster
+FADE_TITLE = 0.45       # Sekunden Ausblenden beim Titelwechsel
+FADE_LOGO = 0.8         # Sekunden Ausblenden vor dem Eckenwechsel
+ACTION_PLAYER_PLAYPAUSE = 229  # nicht in xbmcgui exportiert
+
+LOGO_CONTROL = 100
+
+
+class RadioWindow(xbmcgui.WindowXML):
+    """Instanz erzeugen, dann configure() aufrufen, dann doModal()."""
+
+    def configure(self, stations, slug, player=None, rng=None):
+        self.nav = session.StationNav(stations, slug)
+        self.corners = session.CornerScheduler(**({"rng": rng} if rng else {}))
+        self.player = player or xbmc.Player()
+        self._monitor = xbmc.Monitor()
+        self._stop = threading.Event()
+        self._thread = None
+        self._poll_busy = False
+        self._next_poll = 0.0
+        self._info_until = 0.0
+        self._shown = None
+        self._lock = threading.Lock()
+
+    # ----- Kodi-Rueckrufe -----
+    def onInit(self):
+        self._logo = self.getControl(LOGO_CONTROL)
+        self._logo.setPosition(*self.corners.position)
+        self._apply_station()
+        if self._thread is None:
+            self._thread = threading.Thread(target=self._loop, name="0nradio-window", daemon=True)
+            self._thread.start()
+
+    def onAction(self, action):
+        self.handle_action(action.getId())
+
+    def onClose(self):
+        self._stop.set()
+
+    # ----- Bedienung -----
+    def handle_action(self, action_id):
+        """Fernbedienung. Rueckgabe = Name der Aktion (fuer Tests)."""
+        if action_id in (xbmcgui.ACTION_NAV_BACK, xbmcgui.ACTION_PREVIOUS_MENU):
+            self.close()          # Radio laeuft weiter
+            return "close"
+        if action_id == xbmcgui.ACTION_MOVE_UP:
+            self._switch(-1)
+            return "previous"
+        if action_id == xbmcgui.ACTION_MOVE_DOWN:
+            self._switch(+1)
+            return "next"
+        if action_id == xbmcgui.ACTION_SELECT_ITEM:
+            self._show_info()
+            return "info"
+        if action_id in (xbmcgui.ACTION_PLAYER_PLAY, xbmcgui.ACTION_PAUSE, ACTION_PLAYER_PLAYPAUSE):
+            self.player.pause()   # schaltet zwischen Pause und Wiedergabe um
+            return "pause"
+        if action_id == xbmcgui.ACTION_STOP:
+            self.player.stop()
+            self.close()
+            return "stop"
+        return None
+
+    def _switch(self, delta):
+        station = self.nav.step(delta)
+        self.player.play(station["stream"], items.playable(station))
+        self._apply_station()
+
+    def _show_info(self):
+        self.setProperty("InfoLine", self._info_line())
+        self.setProperty("ShowInfo", "1")
+        self._info_until = time.monotonic() + INFO_SECONDS
+
+    def _info_line(self):
+        codec = (xbmc.getInfoLabel("MusicPlayer.Codec") or "").upper()
+        bitrate = xbmc.getInfoLabel("MusicPlayer.BitRate") or ""
+        tech = " · ".join(p for p in (codec, f"{bitrate} kbit/s" if bitrate else "") if p)
+        name = self.nav.current["name"]
+        return f"{name} · {tech}" if tech else name
+
+    # ----- Anzeige -----
+    def _apply_station(self):
+        """Neuer Sender: Logo + Sendername zeigen, bis Titeldaten da sind."""
+        s = self.nav.current
+        self.setProperty("StationLogo", s["logo"])
+        self._shown = None
+        self._set_track(s["name"], "", "", s["logo"], "", fade=False)
+        self._next_poll = 0.0  # sofort Titeldaten abfragen
+
+    def _set_track(self, title, artist, date, cover, background, fade=True):
+        """Setzt die Anzeige; bei Aenderung blendet Cover + Text kurz aus und wieder ein."""
+        state = (title, artist, date, cover, background)
+        with self._lock:
+            if state == self._shown:
+                return
+            self._shown = state
+        if fade:
+            self.setProperty("Changing", "1")
+            self._monitor.waitForAbort(FADE_TITLE)
+        self.setProperty("Title", title)
+        self.setProperty("Artist", artist)
+        self.setProperty("Date", date)
+        self.setProperty("CoverImage", cover)
+        self.setProperty("BackgroundImage", background)
+        if fade:
+            self.setProperty("Changing", "")
+
+    def _move_logo(self):
+        self.setProperty("LogoHidden", "1")
+        self._monitor.waitForAbort(FADE_LOGO)
+        self.corners.advance()
+        self._logo.setPosition(*self.corners.position)
+        self.setProperty("LogoHidden", "")
+
+    # ----- Titeldaten (einfache Fassung; die volle Kette mit Cover/Datum folgt in Schritt 6) -----
+    def _poll_once(self, station):
+        try:
+            if not station.get("api"):
+                return
+            artist, title = source.fetch_now_playing(station["api"])
+        except Exception:
+            return  # Netzfehler: Anzeige bleibt wie sie ist
+        finally:
+            self._poll_busy = False
+        if station["slug"] != self.nav.current["slug"]:
+            return  # Sender wurde inzwischen gewechselt
+        if artist and title:
+            self._set_track(title, artist, "", station["logo"], "")
+        else:  # Werbung/Jingle/leer: nur Senderlogo + Sendername
+            self._set_track(station["name"], "", "", station["logo"], "")
+
+    # ----- Hintergrund-Takt (jede Sekunde) -----
+    def _loop(self):
+        idle = 0
+        while not self._stop.is_set() and not self._monitor.abortRequested():
+            now = time.monotonic()
+            if self.corners.due():
+                self._move_logo()
+            if now >= self._next_poll and not self._poll_busy:
+                self._poll_busy = True
+                self._next_poll = now + POLL_SECONDS
+                threading.Thread(target=self._poll_once, args=(self.nav.current,), daemon=True).start()
+            if self._info_until and now >= self._info_until:
+                self._info_until = 0.0
+                self.setProperty("ShowInfo", "")
+            idle = 0 if self.player.isPlaying() else idle + 1
+            if idle >= IDLE_LIMIT:
+                self.close()
+                return
+            self._monitor.waitForAbort(1)
+        if self._monitor.abortRequested():
+            self.close()

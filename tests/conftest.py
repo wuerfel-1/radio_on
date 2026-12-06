@@ -6,6 +6,8 @@ from pathlib import Path
 ADDON = Path(__file__).resolve().parent.parent / "plugin.audio.0nradio"
 sys.path.insert(0, str(ADDON))
 
+LOCAL_STRINGS = {30001: "Vollbild öffnen", 30002: "Es läuft kein Sender"}
+
 
 class FakeTag:
     def __init__(self):
@@ -20,7 +22,7 @@ class FakeTag:
 class FakeListItem:
     def __init__(self, label="", label2="", path="", offscreen=False):
         self.label, self.label2, self.path = label, label2, path
-        self.art, self.props, self.tag = {}, {}, FakeTag()
+        self.art, self.props, self.tag, self.context = {}, {}, FakeTag(), []
         self.content_lookup = True
 
     def setLabel2(self, v): self.label2 = v
@@ -29,18 +31,65 @@ class FakeListItem:
     def setProperty(self, k, v): self.props[k] = v
     def setPath(self, v): self.path = v
     def setContentLookup(self, v): self.content_lookup = v
+    def addContextMenuItems(self, entries): self.context = entries
+
+
+class FakeControl:
+    def __init__(self):
+        self.pos = None
+
+    def setPosition(self, x, y): self.pos = (x, y)
+
+
+class FakeWindowXML:
+    """Ersatz fuer xbmcgui.WindowXML: merkt sich Properties und close()."""
+
+    def __init__(self, *args, **kwargs):
+        self.props, self.closed, self.controls = {}, False, {100: FakeControl()}
+
+    def setProperty(self, k, v): self.props[k] = v
+    def getControl(self, cid): return self.controls[cid]
+    def close(self): self.closed = True
+    def doModal(self): pass
+
+
+class FakePlayer:
+    def __init__(self):
+        self.played, self.paused, self.stopped, self.playing = [], 0, 0, True
+        self.file = ""
+
+    def play(self, url, item=None): self.played.append((url, item))
+    def pause(self): self.paused += 1
+    def stop(self): self.stopped += 1
+    def isPlaying(self): return self.playing
+    def isPlayingAudio(self): return self.playing
+    def getPlayingFile(self): return self.file
 
 
 def install_kodi_stubs(profile):
     """Legt Fake-Module xbmc, xbmcgui, xbmcplugin, xbmcaddon, xbmcvfs in sys.modules an."""
-    calls = {"dirs": [], "resolved": [], "ended": []}
+    calls = {"dirs": [], "resolved": [], "ended": [], "builtin": []}
 
     xbmc = types.ModuleType("xbmc")
     xbmc.LOGINFO, xbmc.LOGWARNING = 1, 2
     xbmc.log = lambda msg, level=1: None
+    xbmc.executebuiltin = lambda cmd: calls["builtin"].append(cmd)
+    xbmc.getInfoLabel = lambda label: ""
+    xbmc.Player = FakePlayer
+
+    class Monitor:
+        def abortRequested(self): return False
+        def waitForAbort(self, t=0): return False
+    xbmc.Monitor = Monitor
 
     gui = types.ModuleType("xbmcgui")
     gui.ListItem = FakeListItem
+    gui.WindowXML = FakeWindowXML
+    gui.NOTIFICATION_INFO = "info"
+    for name, value in (("ACTION_NAV_BACK", 92), ("ACTION_PREVIOUS_MENU", 10), ("ACTION_MOVE_UP", 3),
+                        ("ACTION_MOVE_DOWN", 4), ("ACTION_SELECT_ITEM", 7), ("ACTION_PLAYER_PLAY", 79),
+                        ("ACTION_PAUSE", 12), ("ACTION_STOP", 13)):
+        setattr(gui, name, value)
 
     plugin = types.ModuleType("xbmcplugin")
     plugin.setContent = lambda h, c: None
@@ -52,6 +101,9 @@ def install_kodi_stubs(profile):
         def getAddonInfo(self, key):
             return {"id": "plugin.audio.0nradio", "path": str(ADDON), "profile": str(profile)}[key]
 
+        def getLocalizedString(self, sid):
+            return LOCAL_STRINGS.get(sid, "")
+
     addon = types.ModuleType("xbmcaddon")
     addon.Addon = FakeAddon
 
@@ -62,5 +114,6 @@ def install_kodi_stubs(profile):
 
     for name, mod in (("xbmc", xbmc), ("xbmcgui", gui), ("xbmcplugin", plugin), ("xbmcaddon", addon), ("xbmcvfs", vfs)):
         sys.modules[name] = mod
-    sys.modules.pop("resources.lib.plugin", None)  # frisch importieren, damit der Profilordner stimmt
+    for mod in ("app", "items", "plugin", "window", "fullscreen"):  # frisch importieren (Stubs/Profilordner)
+        sys.modules.pop(f"resources.lib.{mod}", None)
     return calls

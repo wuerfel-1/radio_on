@@ -41,8 +41,14 @@ def test_play_resolves_stream(tmp_path, monkeypatch):
     ok, item = calls["resolved"][0]
     assert ok and item.path == "https://0n-edm.radionetz.de/0n-edm.mp3"
     assert item.content_lookup is False
+    assert calls["builtin"] == ["RunScript(plugin.audio.0nradio,fullscreen,0n-edm)"]  # Vollbild startet
 
 
 def test_play_unknown_slug_fails_cleanly(tmp_path, monkeypatch):
     ok, _ = run_plugin(tmp_path, monkeypatch, "?action=play&slug=gibt-es-nicht")["resolved"][0]
     assert ok is False
+
+
+def test_station_has_fullscreen_context_entry(tmp_path, monkeypatch):
+    item = run_plugin(tmp_path, monkeypatch)["dirs"][0][1]
+    assert item.context == [("Vollbild öffnen", "RunScript(plugin.audio.0nradio,fullscreen,0n-radio)")]

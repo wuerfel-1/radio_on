@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Eigene Schriften, unabhaengig vom installierten Skin. arial.ttf liefert Kodi selbst mit. -->
+<fonts>
+  <fontset id="Default">
+    <font>
+      <name>radio_title</name>
+      <filename>arial.ttf</filename>
+      <size>64</size>
+      <style>bold</style>
+    </font>
+    <font>
+      <name>radio_artist</name>
+      <filename>arial.ttf</filename>
+      <size>44</size>
+    </font>
+    <font>
+      <name>radio_date</name>
+      <filename>arial.ttf</filename>
+      <size>40</size>
+      <style>bold</style>
+    </font>
+    <font>
+      <name>radio_info</name>
+      <filename>arial.ttf</filename>
+      <size>34</size>
+    </font>
+  </fontset>
+</fonts>

@@ -1,0 +1,20 @@
+# Kodi Media Center language file
+# Addon Name: 0N Radio
+msgid ""
+msgstr ""
+"Project-Id-Version: plugin.audio.0nradio\n"
+"Language: en_GB\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "#30000"
+msgid "Stations"
+msgstr "Stations"
+
+msgctxt "#30001"
+msgid "Open full screen"
+msgstr "Open full screen"
+
+msgctxt "#30002"
+msgid "No station is playing"
+msgstr "No station is playing"
