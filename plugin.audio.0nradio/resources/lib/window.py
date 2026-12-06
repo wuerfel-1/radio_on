@@ -22,6 +22,7 @@ class RadioWindow(xbmcgui.WindowXML):
     def configure(self, stations, slug, player=None, rng=None, engine=None, cfg=config.DEFAULTS):
         self.engine = engine
         self.cfg = cfg
+        self.opened = False
         self.date_mode = cfg.date_mode
         self.nav = session.StationNav(stations, slug)
         self.corners = session.CornerScheduler(**({"rng": rng} if rng else {}), base=cfg.logo_interval, jitter=cfg.logo_jitter)
@@ -37,6 +38,7 @@ class RadioWindow(xbmcgui.WindowXML):
 
     # ----- Kodi-Rueckrufe -----
     def onInit(self):
+        self.opened = True
         self._logo = self.getControl(LOGO_CONTROL)
         self._logo.setPosition(*self.corners.position)
         self._apply_station()

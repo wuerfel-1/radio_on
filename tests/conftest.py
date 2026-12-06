@@ -75,6 +75,7 @@ def install_kodi_stubs(profile):
     xbmc.log = lambda msg, level=1: None
     xbmc.executebuiltin = lambda cmd: calls["builtin"].append(cmd)
     xbmc.getInfoLabel = lambda label: ""
+    xbmc.getCondVisibility = lambda cond: False
     xbmc.Player = FakePlayer
 
     class Monitor:

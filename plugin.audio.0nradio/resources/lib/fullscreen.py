@@ -9,6 +9,29 @@ from .window import RadioWindow
 
 WAIT_SECONDS = 15           # so lange wird auf den Start der Wiedergabe gewartet
 GUARD_PROPERTY = "0nradio.window"
+DIALOG_WAIT = 12            # so lange wird auf das Ende offener Dialoge (z. B. "Bitte warten") gewartet
+OPEN_ATTEMPTS = 4           # Kodi lehnt das Fenster ab, solange ein modaler Dialog offen ist: erneut versuchen
+
+
+def wait_for_free_screen(monitor, limit=DIALOG_WAIT):
+    """Wartet, bis kein modaler Dialog mehr offen ist (sonst lehnt Kodi das Fenster still ab)."""
+    waited = 0.0
+    while xbmc.getCondVisibility("System.HasActiveModalDialog") and waited < limit and not monitor.abortRequested():
+        monitor.waitForAbort(0.25)
+        waited += 0.25
+    return waited
+
+
+def show_window(window, monitor, player, attempts=OPEN_ATTEMPTS):
+    """doModal() mit Wiederholung: Wurde das Fenster abgelehnt (onInit lief nie), nach kurzer Pause erneut."""
+    for attempt in range(1, attempts + 1):
+        wait_for_free_screen(monitor)
+        window.doModal()
+        if window.opened or monitor.abortRequested() or not player.isPlaying():
+            return window.opened
+        app.log(f"Vollbild wurde abgelehnt (Versuch {attempt}/{attempts}), neuer Versuch", xbmc.LOGWARNING)
+        monitor.waitForAbort(1)
+    return False
 
 
 def kodi_tag_provider(player):
@@ -52,7 +75,7 @@ def main(args):
     home.setProperty(GUARD_PROPERTY, "1")
     xbmc.executebuiltin("InhibitScreensaver(true)")
     try:
-        window.doModal()
+        show_window(window, monitor, player)
     finally:  # auch bei Abbruch/Absturz
         xbmc.executebuiltin("InhibitScreensaver(false)")
         home.clearProperty(GUARD_PROPERTY)

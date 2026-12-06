@@ -112,3 +112,69 @@ def test_window_uses_config_for_polling_corner_and_stream(win):
 def test_all_sources_off_still_works():
     from resources.lib import lookup
     assert lookup.find("A", "B", 0, ()) is None
+
+
+# ----- Fenster oeffnen: Kodi lehnt es bei offenem modalem Dialog still ab -----
+class FlakyWindow:
+    """doModal() oeffnet erst beim n-ten Versuch (onInit setzt opened)."""
+
+    def __init__(self, opens_on):
+        self.opens_on, self.calls, self.opened = opens_on, 0, False
+
+    def doModal(self):
+        self.calls += 1
+        if self.calls >= self.opens_on:
+            self.opened = True
+
+
+def fullscreen_module(tmp_path):
+    install_kodi_stubs(tmp_path / "profile")
+    return importlib.import_module("resources.lib.fullscreen")
+
+
+class QuickMonitor:
+    waits = 0
+
+    def abortRequested(self): return False
+
+    def waitForAbort(self, t=0):
+        QuickMonitor.waits += 1
+        return False
+
+
+def test_window_is_retried_when_kodi_refuses_it(tmp_path):
+    fs = fullscreen_module(tmp_path)
+    w = FlakyWindow(opens_on=3)
+    assert fs.show_window(w, QuickMonitor(), FakePlayer()) is True and w.calls == 3
+
+
+def test_window_gives_up_after_all_attempts(tmp_path):
+    fs = fullscreen_module(tmp_path)
+    w = FlakyWindow(opens_on=99)
+    assert fs.show_window(w, QuickMonitor(), FakePlayer()) is False and w.calls == fs.OPEN_ATTEMPTS
+
+
+def test_no_retry_when_playback_ended(tmp_path):
+    fs = fullscreen_module(tmp_path)
+    player = FakePlayer()
+    player.playing = False
+    w = FlakyWindow(opens_on=99)
+    fs.show_window(w, QuickMonitor(), player)
+    assert w.calls == 1
+
+
+def test_waits_while_modal_dialog_is_open(tmp_path):
+    fs = fullscreen_module(tmp_path)
+    states = iter([True, True, False])
+    fs.xbmc.getCondVisibility = lambda cond: next(states)
+    QuickMonitor.waits = 0
+    assert fs.wait_for_free_screen(QuickMonitor()) == 0.5 and QuickMonitor.waits == 2
+
+
+def test_window_flag_set_by_oninit(win):
+    window, data = win
+    w = window.RadioWindow()
+    w.configure(data, "0n-90s", FakePlayer())
+    assert w.opened is False
+    w.onInit()
+    assert w.opened is True
