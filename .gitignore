@@ -5,3 +5,6 @@ dist/
 .venv/
 *.local.*
 .env
+
+# Entwuerfe mit fremden Logos: nie veroeffentlichen, solange keine Erlaubnis vorliegt
+draft/
