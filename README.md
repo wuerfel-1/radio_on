@@ -4,16 +4,74 @@ Inoffizielles Kodi-Repository mit dem Audio-Addon **0N Radio** (`plugin.audio.0n
 Alle Sender-, Titel- und Coverdaten stammen aus öffentlichen Quellen im Internet.
 Das Addon speichert seine Daten nur lokal in Kodi (Addon-Datenordner) und sendet nichts an Dritte außer den Abfragen an diese Quellen.
 
-> Status: in Entwicklung. Das Repository ist noch nicht öffentlich.
+## Download
 
-## Installation in Kodi (nach der Veröffentlichung)
+**Repository-ZIP für Kodi:** <https://wuerfel-1.github.io/radio_on/repository.radio_on-1.0.0.zip>
 
-1. Einstellungen → System → Addons → „Unbekannte Quellen" erlauben.
-2. Direkt-Download der Repository-ZIP: <https://wuerfel-1.github.io/radio_on/repository.radio_on-1.0.0.zip>
-3. In Kodi: Addons → Aus ZIP-Datei installieren → `repository.radio_on-x.y.z.zip` wählen.
-4. Addons → Aus Repository installieren → *radio_on Repository* → Musik-Addons → *0N Radio*.
+Quelle für den Kodi-Dateimanager: `https://wuerfel-1.github.io/radio_on/`
 
-Alternativ als Dateiquelle: Einstellungen → Dateimanager → Quelle hinzufügen → `https://wuerfel-1.github.io/radio_on/`.
+## Installation in Kodi 21 (auch Fire TV)
+
+Getestet wird auf einem Fire TV Cube mit Kodi 21. Das Addon ist ab Kodi 20 lauffähig.
+
+1. **Unbekannte Quellen erlauben:** Einstellungen → System → Add-ons → *Unbekannte Quellen* einschalten und die Warnung bestätigen.
+2. **Repository-ZIP bereitstellen** – einer der beiden Wege:
+   - *Dateimanager (empfohlen für Fire TV, keine Tipparbeit mit Dateien):* Einstellungen → Dateimanager → *Quelle hinzufügen* → `https://wuerfel-1.github.io/radio_on/` eingeben, Name `radio_on`.
+   - *Datei auf dem Gerät:* die ZIP über den Link oben herunterladen und auf das Gerät legen.
+3. **Repository installieren:** Add-ons → *Aus ZIP-Datei installieren* → Quelle `radio_on` (bzw. die heruntergeladene Datei) → `repository.radio_on-1.0.0.zip`. Kodi meldet „Add-on installiert".
+4. **Addon installieren:** Add-ons → *Aus Repository installieren* → *radio_on Repository* → *Musik-Add-ons* → *0N Radio* → *Installieren*.
+5. **Starten:** Add-ons → Musik-Add-ons → *0N Radio*. Ein Sender startet mit OK, danach öffnet sich die Vollbildansicht von selbst.
+
+**Updates** kommen automatisch: Kodi prüft das Repository regelmäßig. Sofort geht es über Add-ons → Meine Add-ons → Musik-Add-ons → *0N Radio* → *Aktualisieren* bzw. im Repository-Eintrag *Nach Updates suchen*.
+
+## Bedienung
+
+Die Senderliste ist flach (kein Unterordner). Reihenfolge: *0N Radio*, dann die Jahrzehnte 50er bis 2010er, danach alphabetisch.
+
+In der Vollbildansicht:
+
+| Taste | Wirkung |
+|---|---|
+| Hoch / Runter | vorheriger / nächster Sender |
+| OK | Infozeile mit dem Sendernamen 5 Sekunden einblenden |
+| Play/Pause | Wiedergabe anhalten / fortsetzen |
+| Stop | Wiedergabe beenden und Ansicht schließen |
+| Zurück | Ansicht schließen, die Musik läuft weiter |
+
+Die Vollbildansicht lässt sich später wieder öffnen: im Kontextmenü eines Senders *Vollbild öffnen* (Taste „Menü" bzw. lange OK-Taste auf dem Sender).
+
+**Anzeige:** Cover, Titel, Interpret und Erscheinungsdatum stehen mittig. Nur das Senderlogo wechselt in unregelmäßigen Abständen die Ecke, mit Abstand zum Rand (Schutz vor Einbrennen und Overscan). Läuft Werbung oder ein Jingle, zeigt die Ansicht nur Logo und Sendername.
+
+## Einstellungen
+
+Add-ons → Musik-Add-ons → *0N Radio* → *Konfigurieren*:
+
+| Einstellung | Standard | Bereich / Auswahl |
+|---|---|---|
+| Logo wechselt die Ecke alle … Sekunden | 120 (±20) | 60 bis 600 |
+| Titeldaten abfragen alle … Sekunden | 12 | 5 bis 60 |
+| Quellen für Cover und Erscheinungsdatum | iTunes, MusicBrainz, Deezer an | jede einzeln abschaltbar |
+| Erscheinungsdatum | vollständig (TT.MM.JJJJ) | vollständig oder nur Jahr |
+| Streamqualität | MP3 (128 kbit/s) | MP3 oder AAC |
+
+Änderungen gelten ab dem nächsten Sendestart.
+
+## Woher kommen die Daten?
+
+Titel und Interpret holt das Addon der Reihe nach aus: der Titelanzeige des Senders (0nradio.com), den ICY-Tags im Stream selbst, danach – für Cover und Erscheinungsdatum – iTunes, MusicBrainz mit Cover Art Archive und Deezer. Ein Treffer gilt nur, wenn Interpret und Titel ausreichend übereinstimmen; sonst bleibt das Feld leer, statt zu raten. Bei mehreren Veröffentlichungen gewinnt die älteste, also meist das Original.
+
+Das Repository enthält ausschließlich Programmcode und aus dem Netz stammende Senderdaten. Gemerkte Treffer liegen nur im Addon-Datenordner von Kodi (`cache.json`); es gibt keine eigenen Server, kein Konto und keine Nutzungsstatistik.
+
+## Bildschirmschoner (Fire TV)
+
+Während die Vollbildansicht offen ist, sperrt das Addon den Kodi-eigenen Bildschirmschoner. Der Systembildschirmschoner von Fire OS lässt sich aus Kodi nicht abschalten. Wenn er trotzdem erscheint: Fire-TV-Einstellungen → Anzeige & Töne → Bildschirmschoner → Startzeit auf *Nie* (oder die längste Dauer) stellen.
+
+## Probleme
+
+- **Schrift fehlt oder Kästchen:** bitte als Issue auf GitHub melden mit Gerät und Kodi-Version.
+- **Kein Cover / kein Datum:** Das ist gewollt, wenn keine sichere Übereinstimmung gefunden wurde, oder bei Jingles. Quellen lassen sich in den Einstellungen einzeln abschalten.
+- **Kein Ton / Sender startet nicht:** In den Einstellungen die Streamqualität auf MP3 stellen und den Sender neu starten.
+- **Logdatei:** Meldungen des Addons beginnen mit `[0nradio]` in der `kodi.log`.
 
 ## Entwicklung
 
