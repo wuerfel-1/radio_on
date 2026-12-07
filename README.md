@@ -36,7 +36,7 @@ In der Vollbildansicht:
 
 | Taste | Wirkung |
 |---|---|
-| Links / Rechts | vorheriger / nächster Sender |
+| Links / Rechts, Skip-Tasten | vorheriger / nächster Sender |
 | Hoch / Runter | Lautstärke (wie in Kodis eigener Musikansicht) |
 | OK | Senderauswahl (Kacheln) öffnen; dort Zurück = zurück ins Vollbild |
 | Info / Menü | Sender- und Tonangaben 5 Sekunden einblenden |

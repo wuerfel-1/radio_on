@@ -236,3 +236,9 @@ def test_ok_asks_for_station_selection_but_back_and_stop_do_not(win):
     win.handle_action(92)                      # Zurueck: Fenster zu, Kodi darunter
     assert win.want_stations is False
     assert win.handle_action(7) == "stations" and win.want_stations is True and win.closed   # OK: Senderauswahl
+
+
+def test_media_skip_keys_switch_station(win):
+    start = win.nav.current["slug"]
+    assert win.handle_action(14) == "next" and win.nav.current["slug"] != start
+    assert win.handle_action(15) == "previous" and win.nav.current["slug"] == start

@@ -16,6 +16,8 @@ _ACTION_LEFT = getattr(xbmcgui, "ACTION_MOVE_LEFT", 1)
 _ACTION_RIGHT = getattr(xbmcgui, "ACTION_MOVE_RIGHT", 2)
 _ACTION_INFO = getattr(xbmcgui, "ACTION_SHOW_INFO", 11)
 _ACTION_CONTEXT = getattr(xbmcgui, "ACTION_CONTEXT_MENU", 117)
+_ACTION_NEXT = getattr(xbmcgui, "ACTION_NEXT_ITEM", 14)    # Medientasten "naechster/voriger" (auch von Home Assistant)
+_ACTION_PREV = getattr(xbmcgui, "ACTION_PREV_ITEM", 15)
 
 LOGO_CONTROL = 100
 GUARD_PROPERTY = "0nradio.window"   # auf dem Home-Fenster: Zeitstempel des letzten Lebenszeichens
@@ -86,10 +88,10 @@ class RadioWindow(xbmcgui.WindowXML):
             self.want_stations = True
             self.close()          # Senderauswahl liegt als Ebene ueber diesem Fenster (fullscreen.py/tiles.py)
             return "stations"
-        if action_id == _ACTION_LEFT:
+        if action_id in (_ACTION_LEFT, _ACTION_PREV):
             self._switch(-1)
             return "previous"
-        if action_id == _ACTION_RIGHT:
+        if action_id in (_ACTION_RIGHT, _ACTION_NEXT):
             self._switch(+1)
             return "next"
         if action_id == xbmcgui.ACTION_MOVE_UP:
