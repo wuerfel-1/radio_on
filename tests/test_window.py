@@ -179,3 +179,9 @@ def test_delay_zero_changes_immediately_and_station_switch_clears_pending(win, m
     win.engine = FakeEngine(track(title="Drittes"))
     win._poll_once(win.nav.current)
     assert win.props["Title"] == "Drittes"
+
+
+def test_ad_shows_logo_and_werbung(win):
+    win.engine = FakeEngine(nowplaying.AD_TRACK)
+    win._poll_once(win.nav.current)
+    assert win.props["Title"] == "Werbung" and win.props["Artist"] == "" and win.props["CoverImage"] == win.nav.current["logo"]

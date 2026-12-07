@@ -53,7 +53,7 @@ def kodi_tag_provider(player):
 def build_engine(player, sources=config.SOURCE_IDS):
     track_cache = cache.TrackCache(os.path.join(app.PROFILE, "cache.json"))
     return nowplaying.NowPlaying(track_cache, icy_providers=[kodi_tag_provider(player), nowplaying.own_icy_provider],
-                                sources=sources)
+                                sources=sources, log=app.log)
 
 
 def main(args):
@@ -81,7 +81,7 @@ def main(args):
         return
     window = RadioWindow("radio_fullscreen.xml", app.ADDON_PATH, "default", "1080i")
     cfg = config.load(app.ADDON)
-    window.configure(stations, slug, player, engine=build_engine(player, cfg.sources), cfg=cfg)
+    window.configure(stations, slug, player, engine=build_engine(player, cfg.sources), cfg=cfg, ad_label=app.ADDON.getLocalizedString(30004) or "Werbung")
     home.setProperty(GUARD_PROPERTY, str(time.time()))
     xbmc.executebuiltin("InhibitScreensaver(true)")
     try:

@@ -21,11 +21,12 @@ GUARD_STALE = 10                    # aelter als so viele Sekunden = Fenster ist
 class RadioWindow(xbmcgui.WindowXML):
     """Instanz erzeugen, dann configure() aufrufen, dann doModal()."""
 
-    def configure(self, stations, slug, player=None, rng=None, engine=None, cfg=config.DEFAULTS):
+    def configure(self, stations, slug, player=None, rng=None, engine=None, cfg=config.DEFAULTS, ad_label="Werbung"):
         self.engine = engine
         self.cfg = cfg
         self.opened = False
         self.date_mode = cfg.date_mode
+        self.ad_label = ad_label
         self.nav = session.StationNav(stations, slug)
         self.corners = session.CornerScheduler(**({"rng": rng} if rng else {}), base=cfg.logo_interval, jitter=cfg.logo_jitter)
         self.player = player or xbmc.Player()
@@ -174,7 +175,9 @@ class RadioWindow(xbmcgui.WindowXML):
                               track.cover or station["logo"], track.background)
         elif track.kind == "title":  # nur Text (ICY ohne Interpret)
             self._queue_track(track.title, "", "", station["logo"], "")
-        else:  # Werbung/Jingle/unbekannt: nur Senderlogo + Sendername
+        elif track.kind == "ad":  # Werbung: Senderlogo + "Werbung"
+            self._queue_track(self.ad_label, "", "", station["logo"], "")
+        else:  # Jingle/unbekannt: nur Senderlogo + Sendername
             self._queue_track(station["name"], "", "", station["logo"], "")
 
     def _beat(self):

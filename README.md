@@ -38,6 +38,8 @@ In der Vollbildansicht:
 | Stop | Wiedergabe beenden und Ansicht schließen |
 | Zurück | Ansicht schließen, die Musik läuft weiter |
 
+Meldet die Quelle Werbung (Stichworte wie „Werbung", „Spot"), zeigt die Vollbildansicht das Senderlogo mit dem Text „Werbung". Bei jedem Wechsel zwischen Musik, Werbung und Jingle schreibt das Add-on eine Zeile mit den rohen Quelldaten ins Kodi-Log (`[0nradio] Quelle …`).
+
 Die Vollbildansicht lässt sich später wieder öffnen: im Kontextmenü eines Senders *Vollbild öffnen* (Taste „Menü" bzw. lange OK-Taste auf dem Sender).
 
 **Anzeige:** Cover, Titel, Interpret und Erscheinungsdatum stehen mittig. Nur das Senderlogo wechselt in unregelmäßigen Abständen die Ecke, mit Abstand zum Rand (Schutz vor Einbrennen und Overscan). Läuft Werbung oder ein Jingle, zeigt die Ansicht nur Logo und Sendername.

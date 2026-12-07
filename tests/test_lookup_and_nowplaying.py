@@ -147,7 +147,7 @@ def test_station_without_api_uses_icy_chain_in_order(tmp_path):
 
 
 @pytest.mark.parametrize("artist,title", [
-    ("", ""), ("0N 90s", "Jingle"), ("", "0 N - 90s"), ("0N Radio", "Das Beste der 90er"), ("Werbung", "Spot"), ("x", "Nachrichten"),
+    ("", ""), ("0N 90s", "Jingle"), ("", "0 N - 90s"), ("0N Radio", "Das Beste der 90er"), ("x", "Nachrichten"),
 ])
 def test_jingles_ads_and_station_names_show_only_station(tmp_path, artist, title):
     eng = engine(tmp_path, {"artist": artist, "title": title, "duration": ""}, finder=lambda *a: pytest.fail("keine Suche"))
@@ -176,3 +176,31 @@ def test_finder_exception_does_not_break_display(tmp_path):
 @pytest.mark.parametrize("text,sec", [("03:29", 209), ("1:02:03", 3723), ("", 0), ("kaputt", 0)])
 def test_duration_seconds(text, sec):
     assert nowplaying.duration_seconds(text) == sec
+
+
+@pytest.mark.parametrize("artist,title", [("Werbung", "Spot"), ("", "Werbung"), ("Werbepause", "x"), ("0N", "AdBreak"), ("", "Advertisement")])
+def test_ads_are_reported_as_ad(tmp_path, artist, title):
+    eng = engine(tmp_path, {"artist": artist, "title": title, "duration": ""}, finder=lambda *a: pytest.fail("keine Suche"))
+    assert eng.current(STATION).kind == "ad"
+
+
+def test_ad_via_icy_and_real_song_with_ad_word_is_no_ad(tmp_path):
+    eng = engine(tmp_path, json_error=True, icy=[lambda s: ("", "Werbung")], finder=lambda *a: pytest.fail("keine Suche"))
+    assert eng.current(STATION).kind == "ad"
+    assert not nowplaying_is_ad("Bad Company", "Ads Of Love")  # nur ganze Stichwort-Felder zaehlen
+
+
+def nowplaying_is_ad(a, t):
+    from resources.lib import nowplaying
+    return nowplaying.is_ad(a, t)
+
+
+def test_source_changes_are_logged_once_per_change(tmp_path):
+    lines = []
+    eng = engine(tmp_path, {"artist": "A", "title": "B", "duration": ""}, finder=lambda *a: FOUND)
+    eng.log = lines.append
+    eng.current(STATION); eng.current(STATION)
+    assert len(lines) == 1 and "None -> music" in lines[0] and "('json', 'A', 'B')" in lines[0]
+    eng.fetch_current = lambda api: {"artist": "", "title": "Werbung", "duration": ""}
+    eng.current(STATION)
+    assert len(lines) == 2 and "music -> ad" in lines[1]

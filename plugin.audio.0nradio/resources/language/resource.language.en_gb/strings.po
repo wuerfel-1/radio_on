@@ -19,6 +19,10 @@ msgctxt "#30002"
 msgid "No station is playing"
 msgstr "No station is playing"
 
+msgctxt "#30004"
+msgid "Advertising"
+msgstr "Advertising"
+
 msgctxt "#30010"
 msgid "Display"
 msgstr ""
