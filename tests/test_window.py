@@ -196,3 +196,18 @@ def test_closed_window_gives_no_more_heartbeat(win):
     home.clearProperty("0nradio.window")       # wie fullscreen.main nach doModal()
     win._beat()                                # Nachzuegler aus dem Hintergrundtakt
     assert home.getProperty("0nradio.window") == ""
+
+
+def test_stop_ends_heartbeat_and_loop_stops_when_window_gone(win, monkeypatch):
+    import xbmc, xbmcgui
+    win.stop()
+    xbmcgui.Window(10000).clearProperty("0nradio.window")
+    win._beat()
+    assert xbmcgui.Window(10000).getProperty("0nradio.window") == ""
+    # Fenster wird nicht mehr als aktiv gemeldet: Takt beendet sich nach 3 Durchlaeufen von selbst
+    win._stop.clear()
+    win._win_id = 13000
+    monkeypatch.setattr(xbmc, "getCondVisibility", lambda c: False)
+    win._monitor.waitForAbort = lambda t=0: False
+    win._loop()
+    assert win._stop.is_set() and xbmcgui.Window(10000).getProperty("0nradio.window") == ""

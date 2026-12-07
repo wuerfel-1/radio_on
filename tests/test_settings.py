@@ -305,3 +305,44 @@ def test_tile_skin_has_list_control_and_fonts():
     fonts = (skin / "Font.xml").read_text(encoding="utf-8")
     for name in re.findall(r"<font>(radio_\w+)</font>", xml):
         assert f"<name>{name}</name>" in fonts
+
+
+def test_trigger_does_not_reopen_right_after_window_was_closed(tmp_path):
+    t = service_module(tmp_path).Trigger()
+    assert t.should_open(False, True, True, now=100.0) is False    # eigenes Fenster offen (Kodi-Ansicht dahinter nicht aktiv)
+    assert t.should_open(True, True, False, now=101.0) is False    # "Zurueck": Kodi-Ansicht erscheint, Fenster gerade zu
+    assert t.should_open(False, True, False, now=110.0) is False
+    assert t.should_open(True, True, False, now=111.0) is True     # spaeter bewusst die Wiedergabeansicht geoeffnet
+
+
+def test_wait_for_stream_waits_for_new_url_then_continues(tmp_path):
+    fs = fullscreen_module(tmp_path)
+    p = FakePlayer()
+    p.file = "alt"
+    seen = []
+
+    class M(QuickMonitor):
+        def waitForAbort(self, t=0):
+            seen.append(t)
+            if len(seen) == 3:
+                p.file = "neu"
+            return False
+    assert fs.wait_for_stream(p, M(), "neu") is True and len(seen) == 3
+    p.file = "alt"
+    assert fs.wait_for_stream(p, QuickMonitor(), "neu", limit=1.0) is True   # Limit: es geht trotzdem weiter
+
+
+def test_refused_window_waits_for_playback_before_retry(tmp_path):
+    fs = fullscreen_module(tmp_path)
+    p = FakePlayer()
+    p.playing = False
+    n = {"i": 0}
+
+    class M(QuickMonitor):
+        def waitForAbort(self, t=0):
+            n["i"] += 1
+            if n["i"] == 2:
+                p.playing = True   # Player startet nach kurzer Pause (Senderwechsel)
+            return False
+    w = FlakyWindow(opens_on=2)
+    assert fs.show_window(w, M(), p) is True and w.calls == 2

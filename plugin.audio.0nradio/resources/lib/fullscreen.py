@@ -22,12 +22,32 @@ def wait_for_free_screen(monitor, limit=DIALOG_WAIT):
     return waited
 
 
+def wait_for_playback(player, monitor, limit=5.0):
+    """Wartet kurz, bis die Wiedergabe laeuft (beim Senderwechsel ist der Player einen Moment lang aus)."""
+    waited = 0.0
+    while not player.isPlaying() and waited < limit and not monitor.abortRequested():
+        monitor.waitForAbort(0.5)
+        waited += 0.5
+    return player.isPlaying()
+
+
+def wait_for_stream(player, monitor, url, limit=WAIT_SECONDS):
+    """Wartet, bis genau dieser Stream spielt (nicht noch der vorige Sender); nach dem Limit geht es trotzdem weiter."""
+    waited = 0.0
+    while not (player.isPlayingAudio() and player.getPlayingFile() == url) and waited < limit and not monitor.abortRequested():
+        monitor.waitForAbort(0.5)
+        waited += 0.5
+    return player.isPlayingAudio()
+
+
 def show_window(window, monitor, player, attempts=OPEN_ATTEMPTS):
     """doModal() mit Wiederholung: Wurde das Fenster abgelehnt (onInit lief nie), nach kurzer Pause erneut."""
     for attempt in range(1, attempts + 1):
         wait_for_free_screen(monitor)
         window.doModal()
-        if window.opened or monitor.abortRequested() or not player.isPlaying():
+        if hasattr(window, "stop"):
+            window.stop()   # Takt und Lebenszeichen sofort beenden, sonst haelt ein vergessener Thread die Doppelstart-Sperre
+        if window.opened or monitor.abortRequested() or not wait_for_playback(player, monitor):
             return window.opened
         app.log(f"Vollbild wurde abgelehnt (Versuch {attempt}/{attempts}), neuer Versuch", xbmc.LOGWARNING)
         monitor.waitForAbort(1)
@@ -63,7 +83,15 @@ def main(args):
     if guard_active(home.getProperty(GUARD_PROPERTY)):
         app.log("Vollbild: Fenster ist schon offen")
         return
+    home.setProperty(GUARD_PROPERTY, str(time.time()))   # sofort sperren: sonst starten Dienst und Kachel-Auswahl gleichzeitig zwei Fenster
     app.log(f"Vollbild: Start ({slug or 'laufender Sender'})")
+    try:
+        _run(slug, home)
+    finally:
+        home.clearProperty(GUARD_PROPERTY)
+
+
+def _run(slug, home):
     monitor, player = xbmc.Monitor(), xbmc.Player()
     waited = 0.0
     while not player.isPlayingAudio() and waited < WAIT_SECONDS and not monitor.abortRequested():
@@ -88,5 +116,4 @@ def main(args):
         show_window(window, monitor, player)
     finally:  # auch bei Abbruch/Absturz
         xbmc.executebuiltin("InhibitScreensaver(false)")
-        home.clearProperty(GUARD_PROPERTY)
         del window

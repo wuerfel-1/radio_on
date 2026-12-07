@@ -58,5 +58,7 @@ def main():
     if chosen:
         quality = config.load(app.ADDON).quality
         app.log(f"Kachel gewaehlt: {chosen['name']}")
-        player.play(config.stream_url(chosen, quality), items.playable(chosen, quality))
+        url = config.stream_url(chosen, quality)
+        player.play(url, items.playable(chosen, quality))
+        fullscreen.wait_for_stream(player, monitor, url)   # erst wenn der neue Sender spielt: Kodis "Bitte warten"-Dialog lehnt sonst das Fenster ab
         fullscreen.main(["fullscreen", chosen["slug"]])

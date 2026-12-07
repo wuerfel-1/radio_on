@@ -1,6 +1,7 @@
 """Dienst: Wechselt Kodi bei laufendem 0N-Sender in die Wiedergabeansicht (Player angeklickt, Sender gestartet),
 oeffnet stattdessen die eigene Vollbildansicht."""
 import threading
+import time
 
 import xbmc
 
@@ -15,11 +16,18 @@ REFRESH_EVERY = 6 * 3600
 class Trigger:
     """Loest nur beim Wechsel IN die Wiedergabeansicht aus, nicht dauerhaft (sonst oeffnet 'Zurueck' sie sofort neu)."""
 
+    QUIET = 4.0   # Sekunden nach dem Schliessen des eigenen Fensters: die dann sichtbare Kodi-Ansicht ist "Zurueck", kein neuer Wunsch
+
     def __init__(self):
         self.was_visible = False
+        self.last_open = None
 
-    def should_open(self, visible, playing_ours, window_open):
-        fire = visible and not self.was_visible and playing_ours and not window_open
+    def should_open(self, visible, playing_ours, window_open, now=None):
+        now = time.monotonic() if now is None else now
+        if window_open:
+            self.last_open = now
+        just_closed = self.last_open is not None and now - self.last_open < self.QUIET
+        fire = visible and not self.was_visible and playing_ours and not window_open and not just_closed
         self.was_visible = visible
         return fire
 

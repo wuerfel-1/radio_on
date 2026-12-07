@@ -25,6 +25,7 @@ class RadioWindow(xbmcgui.WindowXML):
         self.engine = engine
         self.cfg = cfg
         self.opened = False
+        self._win_id = 0
         self.date_mode = cfg.date_mode
         self.ad_label = ad_label
         self.nav = session.StationNav(stations, slug)
@@ -44,6 +45,7 @@ class RadioWindow(xbmcgui.WindowXML):
     # ----- Kodi-Rueckrufe -----
     def onInit(self):
         self.opened = True
+        self._win_id = getattr(xbmcgui, "getCurrentWindowId", lambda: 0)()
         self._logo = self.getControl(LOGO_CONTROL)
         self._logo.setPosition(*self.corners.position)
         self._apply_station()
@@ -55,6 +57,10 @@ class RadioWindow(xbmcgui.WindowXML):
         self.handle_action(action.getId())
 
     def onClose(self):
+        self._stop.set()
+
+    def stop(self):
+        """Hintergrundtakt beenden (auch wenn Kodi onClose nicht meldet), danach gibt es keine Lebenszeichen mehr."""
         self._stop.set()
 
     # ----- Bedienung -----
@@ -193,10 +199,18 @@ class RadioWindow(xbmcgui.WindowXML):
 
     # ----- Hintergrund-Takt (jede Sekunde) -----
     def _loop(self):
-        idle = 0
+        idle = gone = 0
         while not self._stop.is_set() and not self._monitor.abortRequested():
             now = time.monotonic()
-            self._beat()
+            if self._win_id and not xbmc.getCondVisibility(f"Window.IsActive({self._win_id})"):
+                gone += 1             # Fenster nicht mehr aktiv (zugemacht, ohne dass onClose kam): Takt beenden
+                if gone >= 3:
+                    self._stop.set()
+                    return
+            else:
+                gone = 0
+            if not gone:
+                self._beat()
             if self.corners.due():
                 self._move_logo()
             if now >= self._next_poll and not self._poll_busy:
