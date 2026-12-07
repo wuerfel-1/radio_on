@@ -69,7 +69,9 @@ class FakePlayer:
         self.played, self.paused, self.stopped, self.playing = [], 0, 0, True
         self.file = ""
 
-    def play(self, url, item=None): self.played.append((url, item))
+    def play(self, url, item=None, windowed=False):
+        self.played.append((url, item))
+        self.windowed = windowed
     def pause(self): self.paused += 1
     def stop(self): self.stopped += 1
     def isPlaying(self): return self.playing

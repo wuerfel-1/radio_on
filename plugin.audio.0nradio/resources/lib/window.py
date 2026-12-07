@@ -91,7 +91,8 @@ class RadioWindow(xbmcgui.WindowXML):
 
     def _switch(self, delta):
         station = self.nav.step(delta)
-        self.player.play(config.stream_url(station, self.cfg.quality), items.playable(station, self.cfg.quality))
+        # windowed=True: Kodi soll beim Sender-Start nicht in seine eigene Wiedergabeansicht schalten (die verdraengt dieses Fenster)
+        self.player.play(config.stream_url(station, self.cfg.quality), items.playable(station, self.cfg.quality), True)
         self._apply_station()
 
     def _show_info(self):

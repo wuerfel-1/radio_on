@@ -59,6 +59,6 @@ def main():
         quality = config.load(app.ADDON).quality
         app.log(f"Kachel gewaehlt: {chosen['name']}")
         url = config.stream_url(chosen, quality)
-        player.play(url, items.playable(chosen, quality))
+        player.play(url, items.playable(chosen, quality), True)   # windowed: Kodi schaltet nicht selbst auf seine Wiedergabeansicht
         fullscreen.wait_for_stream(player, monitor, url)   # erst wenn der neue Sender spielt: Kodis "Bitte warten"-Dialog lehnt sonst das Fenster ab
         fullscreen.main(["fullscreen", chosen["slug"]])
