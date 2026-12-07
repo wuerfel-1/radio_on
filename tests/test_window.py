@@ -185,3 +185,14 @@ def test_ad_shows_logo_and_werbung(win):
     win.engine = FakeEngine(nowplaying.AD_TRACK)
     win._poll_once(win.nav.current)
     assert win.props["Title"] == "Werbung" and win.props["Artist"] == "" and win.props["CoverImage"] == win.nav.current["logo"]
+
+
+def test_closed_window_gives_no_more_heartbeat(win):
+    import xbmcgui
+    home = xbmcgui.Window(10000)
+    win._beat()
+    assert home.getProperty("0nradio.window")
+    win.handle_action(92)                      # Zurueck: Fenster schliesst
+    home.clearProperty("0nradio.window")       # wie fullscreen.main nach doModal()
+    win._beat()                                # Nachzuegler aus dem Hintergrundtakt
+    assert home.getProperty("0nradio.window") == ""

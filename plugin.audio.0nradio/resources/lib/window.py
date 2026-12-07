@@ -61,6 +61,7 @@ class RadioWindow(xbmcgui.WindowXML):
     def handle_action(self, action_id):
         """Fernbedienung. Rueckgabe = Name der Aktion (fuer Tests)."""
         if action_id in (xbmcgui.ACTION_NAV_BACK, xbmcgui.ACTION_PREVIOUS_MENU):
+            self._stop.set()
             self.close()          # Radio laeuft weiter
             return "close"
         if action_id == xbmcgui.ACTION_MOVE_UP:
@@ -77,6 +78,7 @@ class RadioWindow(xbmcgui.WindowXML):
             return "pause"
         if action_id == xbmcgui.ACTION_STOP:
             self.player.stop()
+            self._stop.set()
             self.close()
             return "stop"
         return None
@@ -182,6 +184,8 @@ class RadioWindow(xbmcgui.WindowXML):
 
     def _beat(self):
         """Lebenszeichen fuer die Doppelstart-Sperre: ein haengengebliebenes Fenster sperrt nicht fuer immer."""
+        if self._stop.is_set():
+            return  # geschlossen: kein neues Lebenszeichen, sonst sperrt der Rest den naechsten Start bis zu GUARD_STALE Sekunden
         try:
             xbmcgui.Window(10000).setProperty(GUARD_PROPERTY, str(time.time()))
         except Exception:
