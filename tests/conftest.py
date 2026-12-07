@@ -41,15 +41,26 @@ class FakeControl:
     def setPosition(self, x, y): self.pos = (x, y)
 
 
+class FakeListControl:
+    def __init__(self):
+        self.items, self.selected = [], 0
+
+    def addItems(self, items): self.items.extend(items)
+    def selectItem(self, i): self.selected = i
+    def getSelectedPosition(self): return self.selected
+
+
 class FakeWindowXML:
     """Ersatz fuer xbmcgui.WindowXML: merkt sich Properties und close()."""
 
     def __init__(self, *args, **kwargs):
-        self.props, self.closed, self.controls = {}, False, {100: FakeControl()}
+        self.props, self.closed, self.controls = {}, False, {100: FakeControl(), 50: FakeListControl()}
+        self.focus = None
 
     def setProperty(self, k, v): self.props[k] = v
     def getControl(self, cid): return self.controls[cid]
     def close(self): self.closed = True
+    def setFocusId(self, cid): self.focus = cid
     def doModal(self): pass
 
 
@@ -66,7 +77,7 @@ class FakePlayer:
     def getPlayingFile(self): return self.file
 
 
-def install_kodi_stubs(profile):
+def install_kodi_stubs(profile, settings=None):
     """Legt Fake-Module xbmc, xbmcgui, xbmcplugin, xbmcaddon, xbmcvfs in sys.modules an."""
     calls = {"dirs": [], "resolved": [], "ended": [], "builtin": []}
 
@@ -103,12 +114,15 @@ def install_kodi_stubs(profile):
     plugin = types.ModuleType("xbmcplugin")
     plugin.setContent = lambda h, c: None
     plugin.addDirectoryItem = lambda h, url, item, isFolder=False: calls["dirs"].append((url, item, isFolder))
-    plugin.endOfDirectory = lambda h, cacheToDisc=True: calls["ended"].append(h)
+    plugin.endOfDirectory = lambda h, succeeded=True, cacheToDisc=True: calls["ended"].append(h) if succeeded else calls.setdefault("cancelled", []).append(h)
     plugin.setResolvedUrl = lambda h, ok, item: calls["resolved"].append((ok, item))
 
     class FakeAddon:
         def getAddonInfo(self, key):
             return {"id": "plugin.audio.0nradio", "path": str(ADDON), "profile": str(profile)}[key]
+
+        def getSettingInt(self, key):
+            return (settings or {})[key]   # fehlt der Schluessel: KeyError -> Standardwert
 
         def getLocalizedString(self, sid):
             return LOCAL_STRINGS.get(sid, "")
@@ -123,6 +137,6 @@ def install_kodi_stubs(profile):
 
     for name, mod in (("xbmc", xbmc), ("xbmcgui", gui), ("xbmcplugin", plugin), ("xbmcaddon", addon), ("xbmcvfs", vfs)):
         sys.modules[name] = mod
-    for mod in ("app", "items", "plugin", "window", "fullscreen"):  # frisch importieren (Stubs/Profilordner)
+    for mod in ("app", "items", "plugin", "window", "fullscreen", "tiles"):  # frisch importieren (Stubs/Profilordner)
         sys.modules.pop(f"resources.lib.{mod}", None)
     return calls

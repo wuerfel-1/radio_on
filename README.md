@@ -26,7 +26,7 @@ Getestet wird auf einem Fire TV Cube mit Kodi 21. Das Addon ist ab Kodi 20 lauff
 
 ## Bedienung
 
-Die Senderliste ist flach (kein Unterordner). Reihenfolge: *0N Radio*, dann die Jahrzehnte 50er bis 2010er, danach alphabetisch.
+Beim Öffnen des Add-ons erscheint die Senderauswahl als **Kacheln** (Logo + Name, sechs pro Reihe, mit der Fernbedienung wählen, OK startet den Sender samt Vollbild). In den Einstellungen unter *Anzeige → Senderauswahl* lässt sich stattdessen die normale Kodi-Liste einstellen. Die Liste ist flach (kein Unterordner). Reihenfolge: *0N Radio*, dann die Jahrzehnte 50er bis 2010er, danach alphabetisch.
 
 In der Vollbildansicht:
 
@@ -49,8 +49,9 @@ Add-ons → Musik-Add-ons → *0N Radio* → *Konfigurieren*:
 | Einstellung | Standard | Bereich / Auswahl |
 |---|---|---|
 | Logo wechselt die Ecke alle … Sekunden | 120 (±20) | 60 bis 600 |
+| Senderauswahl | Kacheln | Kacheln mit Logos oder Kodi-Liste |
 | Titeldaten abfragen alle … Sekunden | 12 | 5 bis 60 |
-| Verzögerung der Titelanzeige (Sekunden) | 15 | 0 bis 60 (Stream hinkt den Titeldaten hinterher) |
+| Verzögerung der Titelanzeige (Sekunden) | 30 (gemessen: Titeldaten laufen dem Ton ca. 30 s voraus) | 0 bis 60 (Stream hinkt den Titeldaten hinterher) |
 | Quellen für Cover und Erscheinungsdatum | iTunes, MusicBrainz, Deezer an | jede einzeln abschaltbar |
 | Erscheinungsdatum | vollständig (TT.MM.JJJJ) | vollständig oder nur Jahr |
 | Streamqualität | MP3 (128 kbit/s) | MP3 oder AAC |

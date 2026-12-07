@@ -114,3 +114,19 @@ msgstr "MP3 (128 kbit/s)"
 msgctxt "#30035"
 msgid "AAC"
 msgstr "AAC"
+
+msgctxt "#30040"
+msgid "Station menu"
+msgstr "Senderauswahl"
+
+msgctxt "#30041"
+msgid "How the station selection is shown."
+msgstr "Wie die Senderauswahl angezeigt wird."
+
+msgctxt "#30042"
+msgid "Tiles with logos"
+msgstr "Kacheln mit Logos"
+
+msgctxt "#30043"
+msgid "List (Kodi view)"
+msgstr "Liste (Kodi-Ansicht)"

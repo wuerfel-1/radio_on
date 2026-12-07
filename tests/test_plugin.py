@@ -4,10 +4,10 @@ from urllib.parse import parse_qs, urlparse
 from conftest import install_kodi_stubs
 
 
-def run_plugin(tmp_path, monkeypatch, query=""):
+def run_plugin(tmp_path, monkeypatch, query="", settings=None):
     from resources.lib import source
     monkeypatch.setattr(source, "collect", lambda: (_ for _ in ()).throw(OSError("offline")))  # kein Netz im Test
-    calls = install_kodi_stubs(tmp_path / "profile")
+    calls = install_kodi_stubs(tmp_path / "profile", {"menu_view": 1, **(settings or {})})  # Listenansicht, wenn nicht anders verlangt
     plugin = importlib.import_module("resources.lib.plugin")  # frisch, mit den Stubs dieses Tests
     plugin.run(["plugin://plugin.audio.0nradio/", "7", query])
     return calls
@@ -52,3 +52,14 @@ def test_play_unknown_slug_fails_cleanly(tmp_path, monkeypatch):
 def test_station_has_fullscreen_context_entry(tmp_path, monkeypatch):
     item = run_plugin(tmp_path, monkeypatch)["dirs"][0][1]
     assert item.context == [("Vollbild öffnen", "RunScript(plugin.audio.0nradio,fullscreen,0n-radio)")]
+
+
+def test_tiles_view_opens_tile_window_instead_of_list(tmp_path, monkeypatch):
+    calls = run_plugin(tmp_path, monkeypatch, settings={"menu_view": 0})
+    assert calls["dirs"] == [] and calls["ended"] == [] and calls["cancelled"] == [7]
+    assert calls["builtin"] == ["RunScript(plugin.audio.0nradio,stations)"]
+
+
+def test_default_menu_is_tiles(tmp_path, monkeypatch):
+    from resources.lib import config
+    assert config.DEFAULTS.menu_view == "tiles"

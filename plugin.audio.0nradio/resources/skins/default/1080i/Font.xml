@@ -20,6 +20,12 @@
       <style>bold</style>
     </font>
     <font>
+      <name>radio_tile</name>
+      <filename>arial.ttf</filename>
+      <size>28</size>
+      <style>bold</style>
+    </font>
+    <font>
       <name>radio_info</name>
       <filename>arial.ttf</filename>
       <size>34</size>

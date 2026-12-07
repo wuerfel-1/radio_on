@@ -73,7 +73,7 @@ def test_settings_xml_matches_code_and_strings():
     root = ET.parse(ADDON / "resources" / "settings.xml").getroot()
     ids = {s.get("id"): s for s in root.iter("setting")}
     assert set(ids) == {"logo_interval", "date_format", "poll_interval", "source_itunes", "source_musicbrainz",
-                        "source_deezer", "stream_quality", "display_delay"}
+                        "source_deezer", "stream_quality", "display_delay", "menu_view"}
     defaults = {k: s.findtext("default") for k, s in ids.items()}
     assert defaults["logo_interval"] == str(config.DEFAULTS.logo_interval)
     assert defaults["poll_interval"] == str(config.DEFAULTS.poll_interval)
@@ -101,7 +101,7 @@ def win(tmp_path):
 
 def test_window_uses_config_for_polling_corner_and_stream(win):
     window, data = win
-    cfg = config.Config(200, 20, 30, ("deezer",), "year", "aac", 0)
+    cfg = config.Config(200, 20, 30, ("deezer",), "year", "aac", 0, "list")
     w = window.RadioWindow()
     player = FakePlayer()
     w.configure(data, "0n-90s", player, cfg=cfg)
@@ -278,3 +278,30 @@ def test_station_file_with_bom_is_still_read(tmp_path):
     p = tmp_path / "stations.json"
     p.write_bytes(b"\xef\xbb\xbf" + src.encode("utf-8"))
     assert len(stations.read_json(str(p))) == 58
+
+
+# ----- Kacheln -----
+def test_tiles_window_fills_grid_selects_current_and_returns_choice(tmp_path):
+    install_kodi_stubs(tmp_path / "profile")
+    tiles = importlib.import_module("resources.lib.tiles")
+    data = stations.sort_stations(json.loads((ADDON / "resources" / "data" / "stations.json").read_text(encoding="utf-8"))["stations"])
+    w = tiles.StationsWindow()
+    w.configure(data, data[4]["slug"], "Sender")
+    w.onInit()
+    grid = w.getControl(50)
+    assert len(grid.items) == len(data) and grid.selected == 4 and w.focus == 50 and w.props["HeaderTitle"] == "Sender"
+    w.onClick(9999)
+    assert w.chosen is None
+    grid.selected = 7
+    w.onClick(50)
+    assert w.chosen["slug"] == data[7]["slug"] and w.closed
+
+
+def test_tile_skin_has_list_control_and_fonts():
+    skin = (ADDON / "resources" / "skins" / "default" / "1080i")
+    xml = (skin / "radio_stations.xml").read_text(encoding="utf-8")
+    ET.fromstring(xml.split("?>", 1)[1])
+    assert 'id="50"' in xml
+    fonts = (skin / "Font.xml").read_text(encoding="utf-8")
+    for name in re.findall(r"<font>(radio_\w+)</font>", xml):
+        assert f"<name>{name}</name>" in fonts

@@ -114,3 +114,19 @@ msgstr ""
 msgctxt "#30035"
 msgid "AAC"
 msgstr ""
+
+msgctxt "#30040"
+msgid "Station menu"
+msgstr "Station menu"
+
+msgctxt "#30041"
+msgid "How the station selection is shown."
+msgstr "How the station selection is shown."
+
+msgctxt "#30042"
+msgid "Tiles with logos"
+msgstr "Tiles with logos"
+
+msgctxt "#30043"
+msgid "List (Kodi view)"
+msgstr "List (Kodi view)"
