@@ -22,6 +22,8 @@ Getestet wird auf einem Fire TV Cube mit Kodi 21. Das Addon ist ab Kodi 20 lauff
 4. **Addon installieren:** Add-ons → *Aus Repository installieren* → *radio_on Repository* → *Musik-Add-ons* → *0N Radio* → *Installieren*.
 5. **Starten:** Add-ons → Musik-Add-ons → *0N Radio*. Ein Sender startet mit OK, danach öffnet sich die Vollbildansicht von selbst.
 
+**Update per Dateiquelle:** Im Hauptordner der Quelle `radio_on` liegt immer die neueste Fassung als `plugin.audio.0nradio-aktuell.zip` (Add-ons → Aus ZIP-Datei installieren → `radio_on` → diese Datei).
+
 **Updates** kommen automatisch: Kodi prüft das Repository regelmäßig. Sofort geht es über Add-ons → Meine Add-ons → Musik-Add-ons → *0N Radio* → *Aktualisieren* bzw. im Repository-Eintrag *Nach Updates suchen*.
 
 ## Bedienung

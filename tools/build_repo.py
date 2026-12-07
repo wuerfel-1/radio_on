@@ -129,6 +129,11 @@ def write_index(out: Path, entries: list) -> None:
             top = out / zip_path.name
             top.write_bytes(zip_path.read_bytes())
             root_links.append((zip_path.name, zip_path.name))
+        else:
+            # Aktuelle Fassung des Addons mit festem Namen direkt im Hauptordner: in der Dateiquelle immer die neueste Version
+            latest = out / f"{addon_id}-aktuell.zip"
+            latest.write_bytes(zip_path.read_bytes())
+            root_links.append((latest.name, latest.name))
         sub = [(zip_path.name, zip_path.name)]
         (out / addon_id / "index.html").write_text(page(addon_id, sub), encoding="utf-8")
         root_links.append((f"{addon_id}/", f"{addon_id}/"))
