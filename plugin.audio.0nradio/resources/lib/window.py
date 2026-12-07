@@ -12,6 +12,10 @@ IDLE_LIMIT = 10         # Sekunden ohne Wiedergabe, dann schliesst das Fenster
 FADE_TITLE = 0.45       # Sekunden Ausblenden beim Titelwechsel
 FADE_LOGO = 0.8         # Sekunden Ausblenden vor dem Eckenwechsel
 ACTION_PLAYER_PLAYPAUSE = 229  # nicht in xbmcgui exportiert
+_ACTION_LEFT = getattr(xbmcgui, "ACTION_MOVE_LEFT", 1)
+_ACTION_RIGHT = getattr(xbmcgui, "ACTION_MOVE_RIGHT", 2)
+_ACTION_INFO = getattr(xbmcgui, "ACTION_SHOW_INFO", 11)
+_ACTION_CONTEXT = getattr(xbmcgui, "ACTION_CONTEXT_MENU", 117)
 
 LOGO_CONTROL = 100
 GUARD_PROPERTY = "0nradio.window"   # auf dem Home-Fenster: Zeitstempel des letzten Lebenszeichens
@@ -22,7 +26,8 @@ GUARD_STALE = 10                    # aelter als so viele Sekunden = Fenster ist
 class RadioWindow(xbmcgui.WindowXML):
     """Instanz erzeugen, dann configure() aufrufen, dann doModal()."""
 
-    def configure(self, stations, slug, player=None, rng=None, engine=None, cfg=config.DEFAULTS, ad_label="Werbung"):
+    def configure(self, stations, slug, player=None, rng=None, engine=None, cfg=config.DEFAULTS, ad_label="Werbung", hint=""):
+        self.hint = hint
         self.engine = engine
         self.cfg = cfg
         self.opened = False
@@ -51,6 +56,8 @@ class RadioWindow(xbmcgui.WindowXML):
         self._logo = self.getControl(LOGO_CONTROL)
         self._logo.setPosition(*self.corners.position)
         self._apply_station()
+        if self.hint:
+            self._show_info(self.hint)   # kurzer Tastenhinweis beim Oeffnen
         if self._thread is None:
             self._thread = threading.Thread(target=self._loop, name="0nradio-window", daemon=True)
             self._thread.start()
@@ -67,19 +74,31 @@ class RadioWindow(xbmcgui.WindowXML):
 
     # ----- Bedienung -----
     def handle_action(self, action_id):
-        """Fernbedienung. Rueckgabe = Name der Aktion (fuer Tests)."""
+        """Fernbedienung wie in Kodis Vollbild-Musikansicht. Rueckgabe = Name der Aktion (fuer Tests).
+        Zurueck: Fenster zu, Kodi darunter, Radio laeuft weiter. OK: Senderauswahl. Links/Rechts: Sender wechseln.
+        Hoch/Runter: Lautstaerke. Info/Menue: Sender- und Tonangaben. Play/Pause, Stop wie ueblich."""
         if action_id in (xbmcgui.ACTION_NAV_BACK, xbmcgui.ACTION_PREVIOUS_MENU):
             self._stop.set()
-            self.want_stations = True
-            self.close()          # Radio laeuft weiter, danach folgt die Senderauswahl (fullscreen.py)
+            self.close()
             return "close"
-        if action_id == xbmcgui.ACTION_MOVE_UP:
+        if action_id == xbmcgui.ACTION_SELECT_ITEM:
+            self._stop.set()
+            self.want_stations = True
+            self.close()          # Senderauswahl liegt als Ebene ueber diesem Fenster (fullscreen.py/tiles.py)
+            return "stations"
+        if action_id == _ACTION_LEFT:
             self._switch(-1)
             return "previous"
-        if action_id == xbmcgui.ACTION_MOVE_DOWN:
+        if action_id == _ACTION_RIGHT:
             self._switch(+1)
             return "next"
-        if action_id == xbmcgui.ACTION_SELECT_ITEM:
+        if action_id == xbmcgui.ACTION_MOVE_UP:
+            xbmc.executebuiltin("Action(VolumeUp)")
+            return "volume_up"
+        if action_id == xbmcgui.ACTION_MOVE_DOWN:
+            xbmc.executebuiltin("Action(VolumeDown)")
+            return "volume_down"
+        if action_id in (_ACTION_INFO, _ACTION_CONTEXT):
             self._show_info()
             return "info"
         if action_id in (xbmcgui.ACTION_PLAYER_PLAY, xbmcgui.ACTION_PAUSE, ACTION_PLAYER_PLAYPAUSE):
@@ -98,8 +117,8 @@ class RadioWindow(xbmcgui.WindowXML):
         self.player.play(config.stream_url(station, self.cfg.quality), items.playable(station, self.cfg.quality), True)
         self._apply_station()
 
-    def _show_info(self):
-        self.setProperty("InfoLine", self._info_line())
+    def _show_info(self, text=""):
+        self.setProperty("InfoLine", text or self._info_line())
         self.setProperty("ShowInfo", "1")
         self._info_until = time.monotonic() + INFO_SECONDS
 

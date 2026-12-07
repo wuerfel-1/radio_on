@@ -150,3 +150,7 @@ msgstr "Check for updates at start"
 msgctxt "#30053"
 msgid "Asks the repository for a new version when Kodi starts and every 12 hours. Kodi installs it by itself if its own setting "Install updates automatically" is on."
 msgstr "Asks the repository for a new version when Kodi starts and every 12 hours. Kodi installs it by itself if its own setting "Install updates automatically" is on."
+
+msgctxt "#30060"
+msgid "OK: List · Left/Right: Station · Up/Down: Volume"
+msgstr "OK: List · Left/Right: Station · Up/Down: Volume"

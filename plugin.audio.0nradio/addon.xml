@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="plugin.audio.0nradio" name="0N Radio" version="0.7.3" provider-name="radio_on">
+<addon id="plugin.audio.0nradio" name="0N Radio" version="0.7.4" provider-name="radio_on">
   <requires>
     <import addon="xbmc.python" version="3.0.0"/>
   </requires>

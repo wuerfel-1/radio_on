@@ -40,6 +40,20 @@ def wait_for_stream(player, monitor, url, limit=WAIT_SECONDS):
     return player.isPlayingAudio()
 
 
+def leave_visualisation(monitor, wait=1.5):
+    """Hat der Dienst unser Fenster ueber Kodis Wiedergabeansicht geoeffnet, liegt diese nach dem Schliessen frei:
+    dann wie in Kodi ueblich einmal Zurueck, sonst muesste man ein zweites Mal Zurueck druecken."""
+    waited = 0.0
+    while waited <= wait and not monitor.abortRequested():
+        if xbmc.getCondVisibility("Window.IsActive(visualisation)"):
+            app.log("Vollbild: Kodis Wiedergabeansicht verlassen")
+            xbmc.executebuiltin("Action(Back)")
+            return True
+        monitor.waitForAbort(0.25)
+        waited += 0.25
+    return False
+
+
 def show_window(window, monitor, player, attempts=OPEN_ATTEMPTS):
     """doModal() mit Wiederholung: Wurde das Fenster abgelehnt (onInit lief nie), nach kurzer Pause erneut."""
     for attempt in range(1, attempts + 1):
@@ -77,6 +91,8 @@ def seconds_since_closed(home=None, now=None):
 def kodi_tag_provider(player):
     """Erste ICY-Quelle: was Kodi selbst aus dem Stream gelesen hat (Interpret, Titel)."""
     def provider(station):
+        if not player.isPlayingAudio():   # beim Senderwechsel ist der Player kurz leer (sonst Kodi-Fehlermeldung im Log)
+            return "", ""
         tag = player.getMusicInfoTag()
         return tag.getArtist() or "", tag.getTitle() or ""
     return provider
@@ -121,7 +137,8 @@ def _run(slug, home):
         return
     window = RadioWindow("radio_fullscreen.xml", app.ADDON_PATH, "default", "1080i")
     cfg = config.load(app.ADDON)
-    window.configure(stations, slug, player, engine=build_engine(player, cfg.sources), cfg=cfg, ad_label=app.ADDON.getLocalizedString(30004) or "Werbung")
+    window.configure(stations, slug, player, engine=build_engine(player, cfg.sources), cfg=cfg, ad_label=app.ADDON.getLocalizedString(30004) or "Werbung",
+                     hint=app.ADDON.getLocalizedString(30060))
     home.setProperty(GUARD_PROPERTY, str(time.time()))
     xbmc.executebuiltin("InhibitScreensaver(true)")
     want_stations = False
@@ -132,4 +149,6 @@ def _run(slug, home):
         xbmc.executebuiltin("InhibitScreensaver(false)")
         mark_closed(home)
         del window
+    if not want_stations and not monitor.abortRequested() and player.isPlayingAudio():
+        leave_visualisation(monitor)
     return want_stations  # Zurueck im Vollbild: der Aufrufer zeigt die Senderauswahl (dort fuehrt Zurueck zu Kodi)

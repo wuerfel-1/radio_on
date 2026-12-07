@@ -110,7 +110,7 @@ def install_kodi_stubs(profile, settings=None):
     gui.Window = FakeHome
     for name, value in (("ACTION_NAV_BACK", 92), ("ACTION_PREVIOUS_MENU", 10), ("ACTION_MOVE_UP", 3),
                         ("ACTION_MOVE_DOWN", 4), ("ACTION_SELECT_ITEM", 7), ("ACTION_PLAYER_PLAY", 79),
-                        ("ACTION_PAUSE", 12), ("ACTION_STOP", 13)):
+                        ("ACTION_PAUSE", 12), ("ACTION_STOP", 13), ("ACTION_MOVE_LEFT", 1), ("ACTION_MOVE_RIGHT", 2), ("ACTION_SHOW_INFO", 11), ("ACTION_CONTEXT_MENU", 117)):
         setattr(gui, name, value)
 
     plugin = types.ModuleType("xbmcplugin")

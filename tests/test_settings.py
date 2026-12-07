@@ -107,7 +107,7 @@ def test_window_uses_config_for_polling_corner_and_stream(win):
     w.configure(data, "0n-90s", player, cfg=cfg)
     w._logo = w.getControl(100)
     w._apply_station()
-    w.handle_action(4)  # naechster Sender: spielt mit der eingestellten Qualitaet
+    w.handle_action(2)  # naechster Sender: spielt mit der eingestellten Qualitaet
     assert w.date_mode == "year" and w.corners.base == 200 and w.corners.jitter == 20 and w.cfg.poll_interval == 30
     url, item = player.played[-1]
     assert url.endswith(".aac") and item.path == url and item.props["mimetype"] == "audio/aacp"
@@ -293,8 +293,28 @@ def test_tiles_window_fills_grid_selects_current_and_returns_choice(tmp_path):
     w.onClick(9999)
     assert w.chosen is None
     grid.selected = 7
+    started = []
+    w.starter = started.append
     w.onClick(50)
-    assert w.chosen["slug"] == data[7]["slug"] and w.closed
+    w.worker.join(2)
+    assert w.chosen["slug"] == data[7]["slug"] and w.closed and started == [w.chosen]   # Sender startet, solange die Kacheln offen sind
+    w.onClick(50)                                                                       # zweiter Klick waehrend/nach dem Start: ignoriert
+    assert started == [w.chosen]
+
+
+def test_flow_ok_opens_tiles_back_returns_to_fullscreen_and_back_leaves(tmp_path, monkeypatch):
+    install_kodi_stubs(tmp_path / "profile")
+    tiles = importlib.import_module("resources.lib.tiles")
+    calls, answers, picks = [], iter([True, True, False]), iter([{"slug": "a"}, None])
+    monkeypatch.setattr(tiles.fullscreen, "main", lambda args: calls.append(list(args)) or next(answers))
+    monkeypatch.setattr(tiles, "pick", lambda: next(picks))
+    tiles.main(["fullscreen", "x"])
+    # Vollbild x -OK-> Auswahl a -> Vollbild a -OK-> Auswahl Zurueck -> Vollbild (selber Sender) -Zurueck-> Kodi
+    assert calls == [["fullscreen", "x"], ["fullscreen", "a"], ["fullscreen"]]
+    calls.clear()
+    monkeypatch.setattr(tiles, "pick", lambda: None)
+    tiles.main(["stations"])                  # aus Kodis Menue: Zurueck in der Auswahl = Kodi
+    assert calls == []
 
 
 def test_tile_skin_has_list_control_and_fonts():
@@ -384,3 +404,16 @@ def test_closed_marker_and_trigger_quiet_after_tiles(tmp_path):
     assert t.should_open(True, True, False, now=50.0, closed_ago=1.0) is False   # Senderauswahl gerade geschlossen: Kodi-Ansicht ignorieren
     t.should_open(False, True, False, now=51.0, closed_ago=2.0)
     assert t.should_open(True, True, False, now=60.0, closed_ago=60.0) is True
+
+
+def test_leave_visualisation_presses_back_once_only_when_kodi_view_is_underneath(tmp_path, monkeypatch):
+    calls = install_kodi_stubs(tmp_path / "profile")
+    fullscreen = importlib.import_module("resources.lib.fullscreen")
+    import xbmc
+    monitor = xbmc.Monitor()
+    monkeypatch.setattr(xbmc, "getCondVisibility", lambda c: True)
+    calls["builtin"].clear()
+    assert fullscreen.leave_visualisation(monitor) is True and calls["builtin"] == ["Action(Back)"]
+    monkeypatch.setattr(xbmc, "getCondVisibility", lambda c: False)
+    calls["builtin"].clear()
+    assert fullscreen.leave_visualisation(monitor, wait=0.3) is False and calls["builtin"] == []

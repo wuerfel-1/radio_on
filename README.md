@@ -36,11 +36,15 @@ In der Vollbildansicht:
 
 | Taste | Wirkung |
 |---|---|
-| Hoch / Runter | vorheriger / nächster Sender |
-| OK | Infozeile mit dem Sendernamen 5 Sekunden einblenden |
+| Links / Rechts | vorheriger / nächster Sender |
+| Hoch / Runter | Lautstärke (wie in Kodis eigener Musikansicht) |
+| OK | Senderauswahl (Kacheln) öffnen; dort Zurück = zurück ins Vollbild |
+| Info / Menü | Sender- und Tonangaben 5 Sekunden einblenden |
 | Play/Pause | Wiedergabe anhalten / fortsetzen |
 | Stop | Wiedergabe beenden und Ansicht schließen |
-| Zurück | Ansicht schließen, die Musik läuft weiter |
+| Zurück | Ansicht schließen und zurück zu Kodi, die Musik läuft weiter (ein Druck genügt, auch wenn Kodis Wiedergabeansicht darunter lag) |
+
+Beim Öffnen steht fünf Sekunden lang ein Tastenhinweis am unteren Rand. Aus Kodis Menü geöffnet: Kacheln → Sender → Vollbild; Zurück in den Kacheln führt zu Kodi.
 
 Meldet die Quelle Werbung (Stichworte wie „Werbung", „Spot"), zeigt die Vollbildansicht das Senderlogo mit dem Text „Werbung". Bei jedem Wechsel zwischen Musik, Werbung und Jingle schreibt das Add-on eine Zeile mit den rohen Quelldaten ins Kodi-Log (`[0nradio] Quelle …`).
 

@@ -26,14 +26,22 @@ def test_station_start_shows_logo_and_name(win):
     assert win.props["BackgroundImage"] == ""
 
 
-def test_remote_up_down_switch_station_and_play(win):
+def test_remote_left_right_switch_station_and_play(win):
     start = win.nav.current["slug"]
-    assert win.handle_action(4) == "next"  # unten
+    assert win.handle_action(2) == "next"  # rechts
     assert win.nav.current["slug"] != start
     url, item = win.player.played[-1]
     assert url == win.nav.current["stream"] and item.path == url
     assert win.props["StationLogo"] == win.nav.current["logo"]
-    assert win.handle_action(3) == "previous" and win.nav.current["slug"] == start
+    assert win.handle_action(1) == "previous" and win.nav.current["slug"] == start
+
+
+def test_remote_up_down_change_volume_like_kodi(win, monkeypatch):
+    import xbmc
+    sent = []
+    monkeypatch.setattr(xbmc, "executebuiltin", sent.append)
+    assert win.handle_action(3) == "volume_up" and win.handle_action(4) == "volume_down"
+    assert sent == ["Action(VolumeUp)", "Action(VolumeDown)"]
 
 
 def test_remote_back_closes_but_keeps_playing(win):
@@ -48,10 +56,18 @@ def test_remote_play_pause_toggles(win):
     assert win.handle_action(79) == "pause" and win.handle_action(229) == "pause" and win.player.paused == 2
 
 
-def test_remote_ok_shows_info_for_5_seconds(win):
-    assert win.handle_action(7) == "info"
-    assert win.props["ShowInfo"] == "1" and win.props["InfoLine"].startswith(win.nav.current["name"])
-    assert 4.5 < win._info_until - __import__("time").monotonic() <= 5.0
+def test_remote_info_and_menu_show_info_for_5_seconds(win):
+    for action in (11, 117):
+        win.props["ShowInfo"] = ""
+        assert win.handle_action(action) == "info"
+        assert win.props["ShowInfo"] == "1" and win.props["InfoLine"].startswith(win.nav.current["name"])
+        assert 4.5 < win._info_until - __import__("time").monotonic() <= 5.0
+
+
+def test_open_shows_key_hint(win):
+    win.hint = "Tastenhinweis"
+    win.onInit()
+    assert win.props["InfoLine"] == "Tastenhinweis" and win.props["ShowInfo"] == "1"
 
 
 def test_unknown_action_is_ignored(win):
@@ -131,7 +147,7 @@ def test_poll_result_for_old_station_is_dropped(win):
 def test_station_switch_polls_immediately_and_resets_display(win):
     win.engine = FakeEngine(track())
     win._poll_once(win.nav.current)
-    win.handle_action(4)  # naechster Sender
+    win.handle_action(2)  # naechster Sender
     assert win._next_poll == 0.0 and win.props["Title"] == win.nav.current["name"] and win.props["Date"] == ""
     assert win.props["BackgroundImage"] == ""
 
@@ -173,7 +189,7 @@ def test_delay_zero_changes_immediately_and_station_switch_clears_pending(win, m
     win.engine = FakeEngine(track(title="Zweites"))
     win._poll_once(win.nav.current)
     assert win._pending is not None
-    win.handle_action(4)                                   # Senderwechsel verwirft den wartenden Wechsel
+    win.handle_action(2)                                   # Senderwechsel verwirft den wartenden Wechsel
     assert win._pending is None and win._fresh
     win.cfg = win.cfg._replace(display_delay=0)
     win.engine = FakeEngine(track(title="Drittes"))
@@ -213,9 +229,10 @@ def test_stop_ends_heartbeat_and_loop_stops_when_window_gone(win, monkeypatch):
     assert win._stop.is_set() and xbmcgui.Window(10000).getProperty("0nradio.window") == ""
 
 
-def test_back_asks_for_station_selection_but_stop_does_not(win):
+def test_ok_asks_for_station_selection_but_back_and_stop_do_not(win):
     assert win.want_stations is False
     win.handle_action(13)                      # Stop: Wiedergabe beendet, keine Auswahl
     assert win.want_stations is False
-    win.handle_action(92)                      # Zurueck: danach Senderauswahl
-    assert win.want_stations is True
+    win.handle_action(92)                      # Zurueck: Fenster zu, Kodi darunter
+    assert win.want_stations is False
+    assert win.handle_action(7) == "stations" and win.want_stations is True and win.closed   # OK: Senderauswahl

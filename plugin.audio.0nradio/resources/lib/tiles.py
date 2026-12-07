@@ -18,6 +18,7 @@ class StationsWindow(xbmcgui.WindowXML):
         self.title = title
         self.chosen = None
         self.opened = False
+        self.worker = None
         self.starter = None   # wird beim Klick im Hintergrund aufgerufen (Sender starten), danach schliesst das Fenster
 
     def onInit(self):
@@ -36,7 +37,8 @@ class StationsWindow(xbmcgui.WindowXML):
             if 0 <= pos < len(self.stations):
                 self.chosen = self.stations[pos]
                 # Kacheln bleiben sichtbar, bis der Sender spielt (kein Zwischenbild von Kodis Menue)
-                threading.Thread(target=self._start, args=(self.chosen,), daemon=True).start()
+                self.worker = threading.Thread(target=self._start, args=(self.chosen,), daemon=True)
+                self.worker.start()
 
     def _start(self, station):
         try:
@@ -80,13 +82,15 @@ def pick():
 
 
 def main(args=("stations",)):
-    """Ablauf in einem Skript: [Kacheln -> Sender -> Vollbild -> Zurueck -> Kacheln ...]; Zurueck in den Kacheln beendet alles."""
+    """Ablauf in einem Skript. Wie in Kodi liegt die Senderauswahl als Ebene ueber dem Vollbild:
+    Vollbild -OK-> Kacheln -Sender-> Vollbild; Kacheln -Zurueck-> Vollbild; Vollbild -Zurueck-> Kodi.
+    Aus Kodis Menue geoeffnet: Kacheln -Sender-> Vollbild; Kacheln -Zurueck-> Kodi."""
     args = list(args)
-    show_tiles = bool(args) and args[0] == "stations"
-    if not show_tiles:
-        show_tiles = fullscreen.main(args)
-    while show_tiles:
+    if args and args[0] == "stations":
         chosen = pick()
         if not chosen:
-            break
-        show_tiles = fullscreen.main(["fullscreen", chosen["slug"]])
+            return
+        args = ["fullscreen", chosen["slug"]]
+    while fullscreen.main(args):          # True = OK im Vollbild gedrueckt
+        chosen = pick()
+        args = ["fullscreen", chosen["slug"]] if chosen else ["fullscreen"]   # Zurueck: derselbe Sender, Vollbild bleibt
