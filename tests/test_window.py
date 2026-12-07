@@ -144,3 +144,38 @@ def test_same_state_does_not_fade_again(win):
     win.setProperty = lambda k, v: (changes.append(k), orig(k, v))
     win._poll_once(win.nav.current)
     assert "Changing" not in changes  # keine neue Ueberblendung ohne Aenderung
+
+
+# ----- Anzeige-Verzoegerung: Stream hinkt den Titeldaten hinterher -----
+def test_track_change_waits_for_display_delay(win, monkeypatch):
+    from resources.lib import window as wmod
+    now = [100.0]
+    monkeypatch.setattr(wmod.time, "monotonic", lambda: now[0])
+    win.cfg = win.cfg._replace(display_delay=15)
+    win.engine = FakeEngine(track(title="Erstes"))
+    win._poll_once(win.nav.current)
+    assert win.props["Title"] == "Erstes"                 # erster Titel nach Sendersuche: sofort
+    win.engine = FakeEngine(track(title="Zweites", cover="C2"))
+    win._poll_once(win.nav.current)
+    assert win.props["Title"] == "Erstes" and win.props["CoverImage"] == "C"   # noch nicht
+    now[0] += 14
+    win._flush_pending(now[0])
+    assert win.props["Title"] == "Erstes"
+    now[0] += 2
+    win._flush_pending(now[0])
+    assert win.props["Title"] == "Zweites" and win.props["CoverImage"] == "C2"
+
+
+def test_delay_zero_changes_immediately_and_station_switch_clears_pending(win, monkeypatch):
+    win.engine = FakeEngine(track(title="Erstes"))
+    win._poll_once(win.nav.current)
+    win.cfg = win.cfg._replace(display_delay=15)
+    win.engine = FakeEngine(track(title="Zweites"))
+    win._poll_once(win.nav.current)
+    assert win._pending is not None
+    win.handle_action(4)                                   # Senderwechsel verwirft den wartenden Wechsel
+    assert win._pending is None and win._fresh
+    win.cfg = win.cfg._replace(display_delay=0)
+    win.engine = FakeEngine(track(title="Drittes"))
+    win._poll_once(win.nav.current)
+    assert win.props["Title"] == "Drittes"

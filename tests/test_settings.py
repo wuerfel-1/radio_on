@@ -35,6 +35,8 @@ def test_values_are_read_and_clamped():
     assert cfg.logo_interval == 600 and cfg.poll_interval == 5
     assert cfg.date_mode == "year" and cfg.quality == "aac" and cfg.sources == ("itunes", "deezer")
     assert config.load(Addon(logo_interval=1)).logo_interval == 60
+    assert config.load(Addon(display_delay=999)).display_delay == config.DELAY_MAX
+    assert config.load(Addon(display_delay=-5)).display_delay == config.DELAY_MIN
 
 
 def test_invalid_choice_falls_back_to_default():
@@ -71,7 +73,7 @@ def test_settings_xml_matches_code_and_strings():
     root = ET.parse(ADDON / "resources" / "settings.xml").getroot()
     ids = {s.get("id"): s for s in root.iter("setting")}
     assert set(ids) == {"logo_interval", "date_format", "poll_interval", "source_itunes", "source_musicbrainz",
-                        "source_deezer", "stream_quality"}
+                        "source_deezer", "stream_quality", "display_delay"}
     defaults = {k: s.findtext("default") for k, s in ids.items()}
     assert defaults["logo_interval"] == str(config.DEFAULTS.logo_interval)
     assert defaults["poll_interval"] == str(config.DEFAULTS.poll_interval)
@@ -80,6 +82,8 @@ def test_settings_xml_matches_code_and_strings():
     assert ids["logo_interval"].findtext("constraints/maximum") == str(config.LOGO_MAX)
     assert ids["poll_interval"].findtext("constraints/minimum") == str(config.POLL_MIN)
     assert ids["poll_interval"].findtext("constraints/maximum") == str(config.POLL_MAX)
+    assert defaults["display_delay"] == str(config.DEFAULTS.display_delay)
+    assert ids["display_delay"].findtext("constraints/maximum") == str(config.DELAY_MAX)
     labels = {int(x) for el in root.iter() for x in (el.get("label"), el.get("help")) if x}
     for lang in ("de_de", "en_gb"):
         po = (ADDON / "resources" / "language" / f"resource.language.{lang}" / "strings.po").read_text(encoding="utf-8")
@@ -97,7 +101,7 @@ def win(tmp_path):
 
 def test_window_uses_config_for_polling_corner_and_stream(win):
     window, data = win
-    cfg = config.Config(200, 20, 30, ("deezer",), "year", "aac")
+    cfg = config.Config(200, 20, 30, ("deezer",), "year", "aac", 0)
     w = window.RadioWindow()
     player = FakePlayer()
     w.configure(data, "0n-90s", player, cfg=cfg)

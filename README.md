@@ -50,6 +50,7 @@ Add-ons → Musik-Add-ons → *0N Radio* → *Konfigurieren*:
 |---|---|---|
 | Logo wechselt die Ecke alle … Sekunden | 120 (±20) | 60 bis 600 |
 | Titeldaten abfragen alle … Sekunden | 12 | 5 bis 60 |
+| Verzögerung der Titelanzeige (Sekunden) | 15 | 0 bis 60 (Stream hinkt den Titeldaten hinterher) |
 | Quellen für Cover und Erscheinungsdatum | iTunes, MusicBrainz, Deezer an | jede einzeln abschaltbar |
 | Erscheinungsdatum | vollständig (TT.MM.JJJJ) | vollständig oder nur Jahr |
 | Streamqualität | MP3 (128 kbit/s) | MP3 oder AAC |

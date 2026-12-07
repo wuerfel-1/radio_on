@@ -36,6 +36,8 @@ class RadioWindow(xbmcgui.WindowXML):
         self._next_poll = 0.0
         self._info_until = 0.0
         self._shown = None
+        self._fresh = True       # nach Senderwechsel: erster Titel sofort, spaetere erst nach der Anzeige-Verzoegerung
+        self._pending = None     # (Argumente fuer _set_track, Zeitpunkt)
         self._lock = threading.Lock()
 
     # ----- Kodi-Rueckrufe -----
@@ -101,6 +103,8 @@ class RadioWindow(xbmcgui.WindowXML):
         s = self.nav.current
         self.setProperty("StationLogo", s["logo"])
         self._shown = None
+        with self._lock:
+            self._fresh, self._pending = True, None
         self._set_track(s["name"], "", "", s["logo"], "", fade=False)
         self._next_poll = 0.0  # sofort Titeldaten abfragen
 
@@ -122,6 +126,30 @@ class RadioWindow(xbmcgui.WindowXML):
         if fade:
             self.setProperty("Changing", "")
 
+    def _queue_track(self, *args):
+        """Titelwechsel erst nach cfg.display_delay zeigen: der Stream hinkt den Titeldaten hinterher.
+        Der erste Titel nach einem Senderwechsel erscheint sofort."""
+        with self._lock:
+            if self._fresh or self.cfg.display_delay <= 0:
+                self._fresh, self._pending = False, None
+                immediate = True
+            else:
+                immediate = False
+                if args == self._shown:
+                    self._pending = None          # zurueck zum angezeigten Titel: Wechsel verwerfen
+                elif self._pending is None or self._pending[0] != args:
+                    self._pending = (args, time.monotonic() + self.cfg.display_delay)
+        if immediate:
+            self._set_track(*args)
+
+    def _flush_pending(self, now):
+        with self._lock:
+            if self._pending is None or now < self._pending[1]:
+                return
+            args = self._pending[0]
+            self._pending = None
+        self._set_track(*args)
+
     def _move_logo(self):
         self.setProperty("LogoHidden", "1")
         self._monitor.waitForAbort(FADE_LOGO)
@@ -142,12 +170,12 @@ class RadioWindow(xbmcgui.WindowXML):
         if station["slug"] != self.nav.current["slug"]:
             return  # Sender wurde inzwischen gewechselt
         if track.kind == "track":
-            self._set_track(track.title, track.artist, lookup.format_date(track.date, self.date_mode),
-                            track.cover or station["logo"], track.background)
+            self._queue_track(track.title, track.artist, lookup.format_date(track.date, self.date_mode),
+                              track.cover or station["logo"], track.background)
         elif track.kind == "title":  # nur Text (ICY ohne Interpret)
-            self._set_track(track.title, "", "", station["logo"], "")
+            self._queue_track(track.title, "", "", station["logo"], "")
         else:  # Werbung/Jingle/unbekannt: nur Senderlogo + Sendername
-            self._set_track(station["name"], "", "", station["logo"], "")
+            self._queue_track(station["name"], "", "", station["logo"], "")
 
     def _beat(self):
         """Lebenszeichen fuer die Doppelstart-Sperre: ein haengengebliebenes Fenster sperrt nicht fuer immer."""
@@ -168,6 +196,7 @@ class RadioWindow(xbmcgui.WindowXML):
                 self._poll_busy = True
                 self._next_poll = now + self.cfg.poll_interval
                 threading.Thread(target=self._poll_once, args=(self.nav.current,), daemon=True).start()
+            self._flush_pending(now)
             if self._info_until and now >= self._info_until:
                 self._info_until = 0.0
                 self.setProperty("ShowInfo", "")

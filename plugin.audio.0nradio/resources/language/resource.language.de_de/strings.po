@@ -51,6 +51,14 @@ msgctxt "#30017"
 msgid "Year only"
 msgstr "Nur das Jahr"
 
+msgctxt "#30018"
+msgid "Track display delay (seconds)"
+msgstr "Verzögerung der Titelanzeige (Sekunden)"
+
+msgctxt "#30019"
+msgid "The stream lags a few seconds behind the track data. Cover and title change only after this time so they match the music. 0 = immediately."
+msgstr "Der Stream hinkt den Titeldaten einige Sekunden hinterher. Cover und Titel wechseln erst nach dieser Zeit, damit sie zur Musik passen. 0 = sofort."
+
 msgctxt "#30020"
 msgid "Track data"
 msgstr "Titeldaten"

@@ -4,12 +4,13 @@ from collections import namedtuple
 LOGO_JITTER = 20            # +/- Sekunden um das Logo-Intervall
 LOGO_MIN, LOGO_MAX = 60, 600
 POLL_MIN, POLL_MAX = 5, 60
+DELAY_MIN, DELAY_MAX = 0, 60       # Anzeige-Verzoegerung (Sekunden): Stream-Puffer hinkt den Titeldaten hinterher
 SOURCE_IDS = ("itunes", "musicbrainz", "deezer")
 DATE_MODES = ("full", "year")      # Einstellung date_format: 0 = TT.MM.JJJJ, 1 = nur Jahr
 QUALITIES = ("mp3", "aac")         # Einstellung stream_quality: 0 = MP3, 1 = AAC
 
-Config = namedtuple("Config", "logo_interval logo_jitter poll_interval sources date_mode quality")
-DEFAULTS = Config(120, LOGO_JITTER, 12, SOURCE_IDS, "full", "mp3")
+Config = namedtuple("Config", "logo_interval logo_jitter poll_interval sources date_mode quality display_delay")
+DEFAULTS = Config(120, LOGO_JITTER, 12, SOURCE_IDS, "full", "mp3", 15)
 
 
 def _int(addon, key, default, low, high):
@@ -45,6 +46,7 @@ def load(addon):
         sources=sources,
         date_mode=_choice(addon, "date_format", DATE_MODES, DEFAULTS.date_mode),
         quality=_choice(addon, "stream_quality", QUALITIES, DEFAULTS.quality),
+        display_delay=_int(addon, "display_delay", DEFAULTS.display_delay, DELAY_MIN, DELAY_MAX),
     )
 
 
