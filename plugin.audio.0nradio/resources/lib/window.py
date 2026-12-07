@@ -104,7 +104,7 @@ class RadioWindow(xbmcgui.WindowXML):
             self._show_info()
             return "info"
         if action_id in (xbmcgui.ACTION_PLAYER_PLAY, xbmcgui.ACTION_PAUSE, ACTION_PLAYER_PLAYPAUSE):
-            self.player.pause()   # schaltet zwischen Pause und Wiedergabe um
+            # Nicht selbst umschalten: Kodi tut das bei diesen Tasten schon; ein zweites pause() hebt es wieder auf
             return "pause"
         if action_id == xbmcgui.ACTION_STOP:
             self.player.stop()

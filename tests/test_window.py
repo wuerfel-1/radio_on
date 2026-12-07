@@ -52,8 +52,8 @@ def test_remote_stop_stops_and_closes(win):
     assert win.handle_action(13) == "stop" and win.closed and win.player.stopped == 1
 
 
-def test_remote_play_pause_toggles(win):
-    assert win.handle_action(79) == "pause" and win.handle_action(229) == "pause" and win.player.paused == 2
+def test_remote_play_pause_is_left_to_kodi(win):
+    assert win.handle_action(79) == "pause" and win.handle_action(229) == "pause" and win.player.paused == 0   # sonst doppelt umgeschaltet
 
 
 def test_remote_info_and_menu_show_info_for_5_seconds(win):
