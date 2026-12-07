@@ -134,3 +134,19 @@ msgstr "Kacheln mit Logos"
 msgctxt "#30043"
 msgid "List (Kodi view)"
 msgstr "Liste (Kodi-Ansicht)"
+
+msgctxt "#30050"
+msgid "Updates"
+msgstr "Updates"
+
+msgctxt "#30051"
+msgid "Add-on updates"
+msgstr "Add-on-Updates"
+
+msgctxt "#30052"
+msgid "Check for updates at start"
+msgstr "Beim Start nach Updates suchen"
+
+msgctxt "#30053"
+msgid "Asks the repository for a new version when Kodi starts and every 12 hours. Kodi installs it by itself if its own setting "Install updates automatically" is on."
+msgstr "Fragt beim Start von Kodi und alle 12 Stunden das Repository nach einer neuen Version. Kodi installiert sie selbst, wenn seine Einstellung „Updates automatisch installieren" an ist."

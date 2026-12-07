@@ -84,6 +84,15 @@
         </setting>
       </group>
     </category>
+    <category id="updates" label="30050">
+      <group id="1" label="30051">
+        <setting id="auto_update" type="boolean" label="30052" help="30053">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle"/>
+        </setting>
+      </group>
+    </category>
     <category id="stream" label="30030">
       <group id="1" label="30031">
         <setting id="stream_quality" type="integer" label="30032" help="30033">

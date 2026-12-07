@@ -134,3 +134,19 @@ msgstr "Tiles with logos"
 msgctxt "#30043"
 msgid "List (Kodi view)"
 msgstr "List (Kodi view)"
+
+msgctxt "#30050"
+msgid "Updates"
+msgstr "Updates"
+
+msgctxt "#30051"
+msgid "Add-on updates"
+msgstr "Add-on updates"
+
+msgctxt "#30052"
+msgid "Check for updates at start"
+msgstr "Check for updates at start"
+
+msgctxt "#30053"
+msgid "Asks the repository for a new version when Kodi starts and every 12 hours. Kodi installs it by itself if its own setting "Install updates automatically" is on."
+msgstr "Asks the repository for a new version when Kodi starts and every 12 hours. Kodi installs it by itself if its own setting "Install updates automatically" is on."

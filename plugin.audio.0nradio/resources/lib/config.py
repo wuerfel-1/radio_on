@@ -10,8 +10,8 @@ DATE_MODES = ("full", "year")      # Einstellung date_format: 0 = TT.MM.JJJJ, 1 
 MENU_VIEWS = ("tiles", "list")        # Einstellung menu_view: 0 = Kacheln, 1 = Liste (Kodi-Ansicht)
 QUALITIES = ("mp3", "aac")         # Einstellung stream_quality: 0 = MP3, 1 = AAC
 
-Config = namedtuple("Config", "logo_interval logo_jitter poll_interval sources date_mode quality display_delay menu_view")
-DEFAULTS = Config(120, LOGO_JITTER, 12, SOURCE_IDS, "full", "mp3", 30, "tiles")
+Config = namedtuple("Config", "logo_interval logo_jitter poll_interval sources date_mode quality display_delay menu_view auto_update")
+DEFAULTS = Config(120, LOGO_JITTER, 12, SOURCE_IDS, "full", "mp3", 30, "tiles", True)
 
 
 def _int(addon, key, default, low, high):
@@ -49,6 +49,7 @@ def load(addon):
         quality=_choice(addon, "stream_quality", QUALITIES, DEFAULTS.quality),
         display_delay=_int(addon, "display_delay", DEFAULTS.display_delay, DELAY_MIN, DELAY_MAX),
         menu_view=_choice(addon, "menu_view", MENU_VIEWS, DEFAULTS.menu_view),
+        auto_update=_bool(addon, "auto_update", DEFAULTS.auto_update),
     )
 
 

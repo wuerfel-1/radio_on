@@ -24,6 +24,8 @@ Getestet wird auf einem Fire TV Cube mit Kodi 21. Das Addon ist ab Kodi 20 lauff
 
 **Update per Dateiquelle:** Im Hauptordner der Quelle `radio_on` liegt immer die neueste Fassung als `plugin.audio.0nradio-aktuell.zip` (Add-ons → Aus ZIP-Datei installieren → `radio_on` → diese Datei).
 
+**Auto-Update:** Das Add-on fragt beim Start von Kodi und danach alle 12 Stunden das Repository nach einer neuen Version (Einstellung *Updates → Beim Start nach Updates suchen*, standardmäßig an). Installiert wird sie von Kodi selbst, wenn dort *Einstellungen → System → Add-ons → Updates → Updates automatisch installieren* aktiv ist (Kodi-Standard).
+
 **Updates** kommen automatisch: Kodi prüft das Repository regelmäßig. Sofort geht es über Add-ons → Meine Add-ons → Musik-Add-ons → *0N Radio* → *Aktualisieren* bzw. im Repository-Eintrag *Nach Updates suchen*.
 
 ## Bedienung

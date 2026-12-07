@@ -73,7 +73,7 @@ def test_settings_xml_matches_code_and_strings():
     root = ET.parse(ADDON / "resources" / "settings.xml").getroot()
     ids = {s.get("id"): s for s in root.iter("setting")}
     assert set(ids) == {"logo_interval", "date_format", "poll_interval", "source_itunes", "source_musicbrainz",
-                        "source_deezer", "stream_quality", "display_delay", "menu_view"}
+                        "source_deezer", "stream_quality", "display_delay", "menu_view", "auto_update"}
     defaults = {k: s.findtext("default") for k, s in ids.items()}
     assert defaults["logo_interval"] == str(config.DEFAULTS.logo_interval)
     assert defaults["poll_interval"] == str(config.DEFAULTS.poll_interval)
@@ -101,7 +101,7 @@ def win(tmp_path):
 
 def test_window_uses_config_for_polling_corner_and_stream(win):
     window, data = win
-    cfg = config.Config(200, 20, 30, ("deezer",), "year", "aac", 0, "list")
+    cfg = config.Config(200, 20, 30, ("deezer",), "year", "aac", 0, "list", True)
     w = window.RadioWindow()
     player = FakePlayer()
     w.configure(data, "0n-90s", player, cfg=cfg)
@@ -346,3 +346,30 @@ def test_refused_window_waits_for_playback_before_retry(tmp_path):
             return False
     w = FlakyWindow(opens_on=2)
     assert fs.show_window(w, M(), p) is True and w.calls == 2
+
+
+# ----- Auto-Update -----
+def test_update_loop_checks_at_start_then_every_12h_and_respects_setting(tmp_path):
+    sv = service_module(tmp_path)
+    waits, calls = [], []
+
+    class M:
+        def waitForAbort(self, t=0):
+            waits.append(t)
+            return len(waits) > 3          # nach drei Runden beenden
+    flags = iter([True, False, True])
+    sv.update_loop(M(), enabled=lambda: next(flags), trigger=lambda: calls.append(1))
+    assert waits[:3] == [sv.UPDATE_FIRST, sv.UPDATE_EVERY, sv.UPDATE_EVERY] and len(calls) == 2
+
+
+def test_update_loop_survives_errors(tmp_path):
+    sv = service_module(tmp_path)
+
+    class M:
+        n = 0
+        def waitForAbort(self, t=0):
+            M.n += 1
+            return M.n > 2
+    def boom():
+        raise RuntimeError("kaputt")
+    sv.update_loop(M(), enabled=lambda: True, trigger=boom)   # darf nicht abstuerzen

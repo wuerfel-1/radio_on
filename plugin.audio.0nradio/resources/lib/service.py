@@ -5,12 +5,14 @@ import time
 
 import xbmc
 
-from . import app, session
+from . import app, config, session
 from .fullscreen import guard_active
 
 POLL_SECONDS = 0.5
 REFRESH_FIRST = 60          # Sekunden nach dem Start, dann alle REFRESH_EVERY
 REFRESH_EVERY = 6 * 3600
+UPDATE_FIRST = 20           # Sekunden nach dem Start (Netz ist dann meist bereit)
+UPDATE_EVERY = 12 * 3600
 
 
 class Trigger:
@@ -50,9 +52,26 @@ def refresh_loop(monitor, load=None):
         wait = REFRESH_EVERY
 
 
+def update_loop(monitor, enabled=None, trigger=None):
+    """Fragt beim Start und danach alle 12 h die Repositories nach neuen Versionen. Installieren tut Kodi selbst
+    (Einstellung 'Updates automatisch installieren'); wir loesen nur die Pruefung aus, die sonst nur nach Kodis eigenem Takt laeuft."""
+    enabled = enabled or (lambda: config.load(app.ADDON).auto_update)
+    trigger = trigger or (lambda: xbmc.executebuiltin("UpdateAddonRepos"))
+    wait = UPDATE_FIRST
+    while not monitor.waitForAbort(wait):
+        try:
+            if enabled():
+                app.log("Update: frage das Repository nach neuen Versionen")
+                trigger()
+        except Exception as exc:
+            app.log(f"Update: Pruefung fehlgeschlagen ({exc})", xbmc.LOGWARNING)
+        wait = UPDATE_EVERY
+
+
 def run():
     monitor, player, trigger = xbmc.Monitor(), xbmc.Player(), Trigger()
     threading.Thread(target=refresh_loop, args=(monitor,), name="0nradio-refresh", daemon=True).start()
+    threading.Thread(target=update_loop, args=(monitor,), name="0nradio-update", daemon=True).start()
     stations = None
     while not monitor.waitForAbort(POLL_SECONDS):
         visible = bool(xbmc.getCondVisibility("Window.IsActive(visualisation)"))
