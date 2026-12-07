@@ -89,16 +89,16 @@ def build_engine(player, sources=config.SOURCE_IDS):
 
 
 def main(args):
-    """args = Argumente nach dem Skriptnamen, z. B. ['fullscreen', '0n-90s']."""
+    """args = Argumente nach dem Skriptnamen, z. B. ['fullscreen', '0n-90s']. Rueckgabe: True = Zurueck gedrueckt, Senderauswahl zeigen."""
     slug = args[1] if len(args) > 1 else ""
     home = xbmcgui.Window(10000)
     if guard_active(home.getProperty(GUARD_PROPERTY)):
         app.log("Vollbild: Fenster ist schon offen")
-        return
+        return False
     home.setProperty(GUARD_PROPERTY, str(time.time()))   # sofort sperren: sonst starten Dienst und Kachel-Auswahl gleichzeitig zwei Fenster
     app.log(f"Vollbild: Start ({slug or 'laufender Sender'})")
     try:
-        _run(slug, home)
+        return _run(slug, home)
     finally:
         home.clearProperty(GUARD_PROPERTY)
 
@@ -111,7 +111,7 @@ def _run(slug, home):
         waited += 0.5
     if not player.isPlayingAudio():
         app.log("Vollbild: keine Wiedergabe gestartet", xbmc.LOGWARNING)
-        return
+        return False
     stations = app.load_stations()
     if not slug:  # ohne Angabe: den laufenden Sender anhand der Stream-URL bestimmen
         current = session.station_for_url(stations, player.getPlayingFile())
@@ -132,5 +132,4 @@ def _run(slug, home):
         xbmc.executebuiltin("InhibitScreensaver(false)")
         mark_closed(home)
         del window
-    if want_stations:  # Zurueck im Vollbild: Senderauswahl oeffnen (dort fuehrt Zurueck zu Kodi)
-        xbmc.executebuiltin(f"RunScript({app.ADDON_ID},stations)")
+    return want_stations  # Zurueck im Vollbild: der Aufrufer zeigt die Senderauswahl (dort fuehrt Zurueck zu Kodi)
