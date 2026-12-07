@@ -211,3 +211,11 @@ def test_stop_ends_heartbeat_and_loop_stops_when_window_gone(win, monkeypatch):
     win._monitor.waitForAbort = lambda t=0: False
     win._loop()
     assert win._stop.is_set() and xbmcgui.Window(10000).getProperty("0nradio.window") == ""
+
+
+def test_back_asks_for_station_selection_but_stop_does_not(win):
+    assert win.want_stations is False
+    win.handle_action(13)                      # Stop: Wiedergabe beendet, keine Auswahl
+    assert win.want_stations is False
+    win.handle_action(92)                      # Zurueck: danach Senderauswahl
+    assert win.want_stations is True

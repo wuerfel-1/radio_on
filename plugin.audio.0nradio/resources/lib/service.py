@@ -6,7 +6,7 @@ import time
 import xbmc
 
 from . import app, config, session
-from .fullscreen import guard_active
+from .fullscreen import guard_active, seconds_since_closed
 
 POLL_SECONDS = 0.5
 REFRESH_FIRST = 60          # Sekunden nach dem Start, dann alle REFRESH_EVERY
@@ -24,11 +24,11 @@ class Trigger:
         self.was_visible = False
         self.last_open = None
 
-    def should_open(self, visible, playing_ours, window_open, now=None):
+    def should_open(self, visible, playing_ours, window_open, now=None, closed_ago=None):
         now = time.monotonic() if now is None else now
         if window_open:
             self.last_open = now
-        just_closed = self.last_open is not None and now - self.last_open < self.QUIET
+        just_closed = (self.last_open is not None and now - self.last_open < self.QUIET) or                       (closed_ago is not None and 0 <= closed_ago < self.QUIET)   # auch die Senderauswahl zaehlt
         fire = visible and not self.was_visible and playing_ours and not window_open and not just_closed
         self.was_visible = visible
         return fire
@@ -80,7 +80,7 @@ def run():
             stations = stations or app.load_stations()
             ours = playing_station(player, stations) is not None
         window_open = guard_active(_guard_value())
-        if trigger.should_open(visible, ours, window_open):
+        if trigger.should_open(visible, ours, window_open, closed_ago=seconds_since_closed()):
             app.log("Dienst: Wiedergabeansicht erkannt, oeffne Vollbild")
             xbmc.executebuiltin(f"RunScript({app.ADDON_ID},fullscreen)")
 

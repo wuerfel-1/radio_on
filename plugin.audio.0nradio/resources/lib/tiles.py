@@ -55,6 +55,7 @@ def main():
         monitor.waitForAbort(1)
     chosen = window.chosen
     del window
+    fullscreen.mark_closed()
     if chosen:
         quality = config.load(app.ADDON).quality
         app.log(f"Kachel gewaehlt: {chosen['name']}")

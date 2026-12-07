@@ -15,6 +15,7 @@ ACTION_PLAYER_PLAYPAUSE = 229  # nicht in xbmcgui exportiert
 
 LOGO_CONTROL = 100
 GUARD_PROPERTY = "0nradio.window"   # auf dem Home-Fenster: Zeitstempel des letzten Lebenszeichens
+CLOSED_PROPERTY = "0nradio.closed"        # Zeitstempel: eines unserer Fenster wurde gerade geschlossen (Dienst oeffnet dann nicht sofort neu)
 GUARD_STALE = 10                    # aelter als so viele Sekunden = Fenster ist nicht mehr offen
 
 
@@ -25,6 +26,7 @@ class RadioWindow(xbmcgui.WindowXML):
         self.engine = engine
         self.cfg = cfg
         self.opened = False
+        self.want_stations = False   # Zurueck gedrueckt: danach die Senderauswahl zeigen
         self._win_id = 0
         self.date_mode = cfg.date_mode
         self.ad_label = ad_label
@@ -68,7 +70,8 @@ class RadioWindow(xbmcgui.WindowXML):
         """Fernbedienung. Rueckgabe = Name der Aktion (fuer Tests)."""
         if action_id in (xbmcgui.ACTION_NAV_BACK, xbmcgui.ACTION_PREVIOUS_MENU):
             self._stop.set()
-            self.close()          # Radio laeuft weiter
+            self.want_stations = True
+            self.close()          # Radio laeuft weiter, danach folgt die Senderauswahl (fullscreen.py)
             return "close"
         if action_id == xbmcgui.ACTION_MOVE_UP:
             self._switch(-1)

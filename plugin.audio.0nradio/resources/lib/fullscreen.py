@@ -6,7 +6,7 @@ import xbmc
 import xbmcgui
 
 from . import app, cache, config, nowplaying, session
-from .window import GUARD_PROPERTY, GUARD_STALE, RadioWindow
+from .window import CLOSED_PROPERTY, GUARD_PROPERTY, GUARD_STALE, RadioWindow
 
 WAIT_SECONDS = 15           # so lange wird auf den Start der Wiedergabe gewartet
 DIALOG_WAIT = 12            # so lange wird auf das Ende offener Dialoge (z. B. "Bitte warten") gewartet
@@ -62,6 +62,18 @@ def guard_active(value, now=None):
         return False
 
 
+def mark_closed(home=None):
+    """Merkt sich, dass gerade eines unserer Fenster geschlossen wurde (der Dienst wartet dann kurz, siehe service.Trigger)."""
+    (home or xbmcgui.Window(10000)).setProperty(CLOSED_PROPERTY, str(time.time()))
+
+
+def seconds_since_closed(home=None, now=None):
+    try:
+        return (now or time.time()) - float((home or xbmcgui.Window(10000)).getProperty(CLOSED_PROPERTY))
+    except (TypeError, ValueError):
+        return None
+
+
 def kodi_tag_provider(player):
     """Erste ICY-Quelle: was Kodi selbst aus dem Stream gelesen hat (Interpret, Titel)."""
     def provider(station):
@@ -112,8 +124,13 @@ def _run(slug, home):
     window.configure(stations, slug, player, engine=build_engine(player, cfg.sources), cfg=cfg, ad_label=app.ADDON.getLocalizedString(30004) or "Werbung")
     home.setProperty(GUARD_PROPERTY, str(time.time()))
     xbmc.executebuiltin("InhibitScreensaver(true)")
+    want_stations = False
     try:
         show_window(window, monitor, player)
+        want_stations = getattr(window, "want_stations", False)
     finally:  # auch bei Abbruch/Absturz
         xbmc.executebuiltin("InhibitScreensaver(false)")
+        mark_closed(home)
         del window
+    if want_stations:  # Zurueck im Vollbild: Senderauswahl oeffnen (dort fuehrt Zurueck zu Kodi)
+        xbmc.executebuiltin(f"RunScript({app.ADDON_ID},stations)")

@@ -373,3 +373,14 @@ def test_update_loop_survives_errors(tmp_path):
     def boom():
         raise RuntimeError("kaputt")
     sv.update_loop(M(), enabled=lambda: True, trigger=boom)   # darf nicht abstuerzen
+
+
+def test_closed_marker_and_trigger_quiet_after_tiles(tmp_path):
+    fs = fullscreen_module(tmp_path)
+    assert fs.seconds_since_closed() is None
+    fs.mark_closed()
+    assert 0 <= fs.seconds_since_closed() < 2
+    t = service_module(tmp_path).Trigger()
+    assert t.should_open(True, True, False, now=50.0, closed_ago=1.0) is False   # Senderauswahl gerade geschlossen: Kodi-Ansicht ignorieren
+    t.should_open(False, True, False, now=51.0, closed_ago=2.0)
+    assert t.should_open(True, True, False, now=60.0, closed_ago=60.0) is True
