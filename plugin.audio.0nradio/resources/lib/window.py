@@ -42,6 +42,7 @@ class RadioWindow(xbmcgui.WindowXML):
         self.player = player or xbmc.Player()
         self._monitor = xbmc.Monitor()
         self._stop = threading.Event()
+        self._beat_lock = threading.Lock()   # stop() und _beat() schliessen sich aus: nach stop() kommt kein Lebenszeichen mehr
         self._thread = None
         self._poll_busy = False
         self._next_poll = 0.0
@@ -68,11 +69,14 @@ class RadioWindow(xbmcgui.WindowXML):
         self.handle_action(action.getId())
 
     def onClose(self):
-        self._stop.set()
+        self.stop()
 
     def stop(self):
-        """Hintergrundtakt beenden (auch wenn Kodi onClose nicht meldet), danach gibt es keine Lebenszeichen mehr."""
-        self._stop.set()
+        """Hintergrundtakt beenden (auch wenn Kodi onClose nicht meldet), danach gibt es keine Lebenszeichen mehr.
+        Wartet auf ein gerade laufendes Lebenszeichen: sonst setzt es die Doppelstart-Sperre NACH dem Aufraeumen neu,
+        und der naechste Senderstart oeffnet bis zu GUARD_STALE Sekunden lang kein Vollbild."""
+        with self._beat_lock:
+            self._stop.set()
 
     # ----- Bedienung -----
     def handle_action(self, action_id):
@@ -80,11 +84,11 @@ class RadioWindow(xbmcgui.WindowXML):
         Zurueck: Fenster zu, Kodi darunter, Radio laeuft weiter. OK: Senderauswahl. Links/Rechts: Sender wechseln.
         Hoch/Runter: Lautstaerke. Info/Menue: Sender- und Tonangaben. Play/Pause, Stop wie ueblich."""
         if action_id in (xbmcgui.ACTION_NAV_BACK, xbmcgui.ACTION_PREVIOUS_MENU):
-            self._stop.set()
+            self.stop()
             self.close()
             return "close"
         if action_id == xbmcgui.ACTION_SELECT_ITEM:
-            self._stop.set()
+            self.stop()
             self.want_stations = True
             self.close()          # Senderauswahl liegt als Ebene ueber diesem Fenster (fullscreen.py/tiles.py)
             return "stations"
@@ -108,7 +112,7 @@ class RadioWindow(xbmcgui.WindowXML):
             return "pause"
         if action_id == xbmcgui.ACTION_STOP:
             self.player.stop()
-            self._stop.set()
+            self.stop()
             self.close()
             return "stop"
         return None
@@ -215,12 +219,13 @@ class RadioWindow(xbmcgui.WindowXML):
 
     def _beat(self):
         """Lebenszeichen fuer die Doppelstart-Sperre: ein haengengebliebenes Fenster sperrt nicht fuer immer."""
-        if self._stop.is_set():
-            return  # geschlossen: kein neues Lebenszeichen, sonst sperrt der Rest den naechsten Start bis zu GUARD_STALE Sekunden
-        try:
-            xbmcgui.Window(10000).setProperty(GUARD_PROPERTY, str(time.time()))
-        except Exception:
-            pass
+        with self._beat_lock:
+            if self._stop.is_set():
+                return  # geschlossen: kein neues Lebenszeichen, sonst sperrt der Rest den naechsten Start bis zu GUARD_STALE Sekunden
+            try:
+                xbmcgui.Window(10000).setProperty(GUARD_PROPERTY, str(time.time()))
+            except Exception:
+                pass
 
     # ----- Hintergrund-Takt (jede Sekunde) -----
     def _loop(self):

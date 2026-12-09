@@ -242,3 +242,36 @@ def test_media_skip_keys_switch_station(win):
     start = win.nav.current["slug"]
     assert win.handle_action(14) == "next" and win.nav.current["slug"] != start
     assert win.handle_action(15) == "previous" and win.nav.current["slug"] == start
+
+
+def test_back_waits_for_running_heartbeat_so_guard_cannot_come_back(win):
+    """Zurueck waehrend eines Lebenszeichens: danach darf keins mehr die Doppelstart-Sperre neu setzen
+    (sonst oeffnet der naechste Senderstart bis zu 10 s lang kein Vollbild)."""
+    import threading
+    import xbmcgui
+    window = importlib.import_module("resources.lib.window")
+    home = xbmcgui.Window(10000)
+    entered, release = threading.Event(), threading.Event()
+    real_set = home.__class__.setProperty
+
+    def slow_set(self, k, v):           # Lebenszeichen haengt mitten im Setzen
+        entered.set()
+        release.wait(2)
+        real_set(self, k, v)
+    home.__class__.setProperty = slow_set
+    try:
+        beat = threading.Thread(target=win._beat)
+        beat.start()
+        assert entered.wait(2)
+        closer = threading.Thread(target=win.handle_action, args=(xbmcgui.ACTION_NAV_BACK,))
+        closer.start()
+        closer.join(0.2)
+        assert closer.is_alive()        # Zurueck wartet, bis das laufende Lebenszeichen fertig ist
+        release.set()
+        beat.join(2)
+        closer.join(2)
+    finally:
+        home.__class__.setProperty = real_set
+    home.clearProperty(window.GUARD_PROPERTY)   # wie fullscreen.main() nach dem Schliessen
+    win._beat()                                  # ein spaeterer Takt darf die Sperre nicht neu setzen
+    assert home.getProperty(window.GUARD_PROPERTY) == ""
