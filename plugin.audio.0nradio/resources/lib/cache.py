@@ -5,6 +5,7 @@ ebenfalls gemerkt, aber nach NEGATIVE_TTL Sekunden erneut versucht.
 """
 import json
 import os
+import re
 import threading
 import time
 
@@ -38,8 +39,12 @@ class TrackCache:
         """Gespeicherter Eintrag oder None (auch None, wenn ein Misserfolg abgelaufen ist)."""
         with self._lock:
             entry = self.data.get(make_key(artist, title))
-        if entry and not entry.get("found") and self.clock() - entry["ts"] > NEGATIVE_TTL:
-            return None
+        if entry and self.clock() - entry["ts"] > NEGATIVE_TTL:
+            if not entry.get("found"):
+                return None
+            # Gefunden, aber nur Jahr (oder kein Datum): spaeter erneut nach dem vollstaendigen Datum suchen
+            if not re.match(r"^\d{4}-\d{2}-\d{2}", str(entry.get("date") or "")):
+                return None
         return entry
 
     def put(self, artist, title, found):

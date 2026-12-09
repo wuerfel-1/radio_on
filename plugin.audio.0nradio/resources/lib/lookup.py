@@ -35,6 +35,9 @@ def musicbrainz(query):
         releases = [r for r in rec.get("releases", []) if r.get("id")]
         dated = sorted((r for r in releases if r.get("date")), key=lambda r: matching.date_key(r["date"]))
         first = rec.get("first-release-date") or (dated[0]["date"] if dated else "")
+        if first and not is_full_date(first):
+            # first-release-date oft nur 'YYYY': genaues Datum einer Veroeffentlichung aus demselben Jahr nehmen
+            first = next((r["date"] for r in dated if _upgrades(first, r["date"])), first)
         rel = (dated or releases or [{}])[0]
         out.append({
             "artist": credit, "title": rec.get("title", ""), "album": rel.get("title", ""), "date": first,
@@ -99,10 +102,24 @@ def find(artist, title, duration=0, enabled=DEFAULT_SOURCES):
             if hit[key] and not result[key]:
                 result[key] = hit[key]
                 result["source"] = result["source"] or name
+        # Nur das Jahr bekannt: ein vollstaendiges Datum aus demselben Jahr von einer spaeteren Quelle uebernehmen
+        if _upgrades(result["date"], hit["date"]):
+            result["date"] = hit["date"]
         result["score"] = max(result["score"], hit["score"])
-        if result["cover"] and result["date"]:
+        if result["cover"] and is_full_date(result["date"]):
             break
     return result if (result["cover"] or result["date"]) else None
+
+
+def is_full_date(date):
+    """True fuer 'YYYY-MM-DD', False fuer nur Jahr ('YYYY'), Jahr+Monat oder leer."""
+    return bool(re.match(r"^\d{4}-\d{2}-\d{2}", str(date or "")))
+
+
+def _upgrades(current, candidate):
+    """Ersetzt candidate ein unvollstaendiges current? Nur bei gleichem Jahr (sonst waere es ein anderes Exemplar)."""
+    return (bool(current) and not is_full_date(current) and is_full_date(candidate)
+            and str(candidate)[:4] == str(current)[:4])
 
 
 def _pick(group):
@@ -114,6 +131,9 @@ def _pick(group):
             cover = c["cover"]
             break
     dated = next((c["date"] for c in group if c.get("date")), "")
+    if dated and not is_full_date(dated):
+        # Fruehestes Exemplar kennt nur das Jahr: vollstaendiges Datum aus demselben Jahr bevorzugen
+        dated = next((c["date"] for c in group if _upgrades(dated, c.get("date"))), dated)
     return {"cover": cover, "date": dated, "album": first.get("album", ""), "score": first["score"]}
 
 

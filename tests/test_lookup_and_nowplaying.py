@@ -204,3 +204,50 @@ def test_source_changes_are_logged_once_per_change(tmp_path):
     eng.fetch_current = lambda api: {"artist": "", "title": "Werbung", "duration": ""}
     eng.current(STATION)
     assert len(lines) == 2 and "music -> ad" in lines[1]
+
+
+# ----- vollstaendiges Datum statt nur Jahr -----
+MB_YEAR_ONLY = {"recordings": [{
+    "title": "Oh La La La", "length": 209000, "first-release-date": "1999",
+    "artist-credit": [{"name": "2 Eivissa", "artist": {"name": "2 Eivissa"}}],
+    "releases": [{"id": "rel-y", "title": "First", "date": "1999"}, {"id": "rel-d", "title": "Single", "date": "1999-05-03"}],
+}]}
+
+
+def test_musicbrainz_year_only_is_upgraded_to_full_date_of_same_year(monkeypatch):
+    monkeypatch.setattr(net, "get_json", fake_json({"itunes.apple.com": {"results": []}, "musicbrainz.org": MB_YEAR_ONLY}))
+    monkeypatch.setattr(net, "image_ok", lambda url: True)
+    r = lookup.find("2 Eivissa", "Oh La La La", 209)
+    assert r["date"] == "1999-05-03"
+
+
+def test_year_only_from_one_source_upgraded_by_next_source_same_year(monkeypatch):
+    mb = {"recordings": [{"title": "Photograph", "first-release-date": "2005", "artist-credit": [{"name": "Nickelback"}],
+                          "releases": [{"id": "r1", "title": "All The Right Reasons", "date": "2005"}]}]}
+    monkeypatch.setattr(net, "get_json", fake_json({
+        "itunes.apple.com": {"results": []}, "musicbrainz.org": mb,
+        "api.deezer.com/album/77": {"release_date": "2005-10-04"}, "api.deezer.com/search": DEEZER}))
+    monkeypatch.setattr(net, "image_ok", lambda url: True)
+    r = lookup.find("Nickelback", "Photograph")
+    assert r["date"] == "2005-10-04" and r["source"] == "musicbrainz"
+
+
+def test_full_date_of_other_year_does_not_replace_earlier_year(monkeypatch):
+    mb = {"recordings": [{"title": "Photograph", "first-release-date": "2004", "artist-credit": [{"name": "Nickelback"}],
+                          "releases": [{"id": "r1", "title": "Promo", "date": "2004"}]}]}
+    monkeypatch.setattr(net, "get_json", fake_json({
+        "itunes.apple.com": {"results": []}, "musicbrainz.org": mb,
+        "api.deezer.com/album/77": {"release_date": "2005-10-04"}, "api.deezer.com/search": DEEZER}))
+    monkeypatch.setattr(net, "image_ok", lambda url: True)
+    assert lookup.find("Nickelback", "Photograph")["date"] == "2004"
+
+
+def test_cache_retries_year_only_entries_after_ttl(tmp_path):
+    from resources.lib import cache as cache_mod
+    now = [1000.0]
+    c = TrackCache(str(tmp_path / "c.json"), clock=lambda: now[0])
+    c.put("A", "B", {"date": "1999", "cover": "x"})
+    c.put("C", "D", {"date": "1999-05-03", "cover": "x"})
+    assert c.get("A", "B") is not None
+    now[0] += cache_mod.NEGATIVE_TTL + 1
+    assert c.get("A", "B") is None and c.get("C", "D") is not None
